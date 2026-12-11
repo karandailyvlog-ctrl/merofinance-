@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ऋण खाता (Loan Account)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      margin: 0;
+      padding: 16px 16px 40px 16px;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      text-decoration: none;
+      color: #c2410c;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 14px 0; font-size: 22px; }
+    .box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-orange {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background-color: #c2410c;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .loan-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #c2410c;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .loan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .loan-id {
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffedd5;
+      color: #c2410c;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .rate-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .loan-stats {
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .month-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .month-box input {
+      width: 72px;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
+  <h1>ऋण खाता र ब्याज विवरण (NPR रु)</h1>
+
+  <!-- नयाँ ऋण खाता खोल्ने -->
+  <div class="box">
+    <h2 style="margin:0 0 8px 0; font-size:17px;">नयाँ ऋण खाता थप्नुहोस्</h2>
+
+    <div class="row-2">
+      <div>
+        <label for="loanIdInput">Loan ID:</label>
+        <input type="text" id="loanIdInput" placeholder="जस्तै: L001, L003">
+      </div>
+      <div>
+        <label for="senderInput">ऋणदाताको नाम:</label>
+        <input type="text" id="senderInput" placeholder="जस्तै: Dipros, बैंक, गाउँको">
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="startLoanInput">सुरुको ऋण (रु):</label>
+        <input type="number" id="startLoanInput" step="any" placeholder="जस्तै: 400000">
+      </div>
+      <div>
+        <label for="ratePresetInput">संस्था / ब्याजदर प्रिसेट:</label>
+        <select id="ratePresetInput">
+          <option value="mfi_1370">लघुवित्त (अधिकतम 13.70% वार्षिक)</option>
+          <option value="bank_950">बैंक कर्जा (वार्षिक % — जस्तै 9.5%)</option>
+          <option value="village_3">गाउँको ब्याज — १०० को ३ (मासिक 3)</option>
+          <option value="village_2">गाउँको ब्याज — १०० को २ (मासिक 2)</option>
+          <option value="custom_percent">कस्टम वार्षिक % दर</option>
+          <option value="none">ब्याज छैन (0%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="rateValueWrapper">
+      <label for="rateValueInput" id="rateValueLabel">ब्याजदर:</label>
+      <input type="number" id="rateValueInput" step="any" placeholder="दर राख्नुहोस्">
+    </div>
+
+    <button type="button" class="btn-orange" id="addLoanAccBtn">ऋण खाता सेभ गर्नुहोस्</button>
+  </div>
+
+  <!-- ऋण भुक्तानी वा थप ऋण -->
+  <div class="box">
+    <h2 style="margin:0 0 8px 0; font-size:17px;">ऋण कारोबार (थप ऋण वा भुक्तानी)</h2>
+
+    <div class="row-2">
+      <div>
+        <label for="txLoanId">Loan ID:</label>
+        <input type="text" id="txLoanId" placeholder="जस्तै: L003">
+      </div>
+      <div>
+        <label for="txLoanType">प्रकार:</label>
+        <select id="txLoanType">
+          <option value="Loan repayment">ऋण तिरेको (Repayment)</option>
+          <option value="Loan received">ऋण थप लिएको (Loan received)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="txLoanDate">मिति:</label>
+        <input type="date" id="txLoanDate">
+      </div>
+      <div>
+        <label for="txLoanAmt">रकम (रु):</label>
+        <input type="number" id="txLoanAmt" step="any" placeholder="जस्तै: 11000">
+      </div>
+    </div>
+
+    <label for="txLoanNote">विवरण:</label>
+    <input type="text" id="txLoanNote" placeholder="जस्तै: Installment">
+
+    <button type="button" class="btn-orange" id="addLoanTxBtn">ऋण कारोबार सेभ गर्नुहोस्</button>
+  </div>
+
+  <!-- ऋण रिपोर्ट सूची -->
+  <div class="box">
+    <h2 style="margin:0 0 10px 0; font-size:17px;">ऋण र ब्याज रिपोर्ट</h2>
+    <div id="loanReportList"></div>
+  </div>
+
+  <script>
+    const DATA_KEY = "my_finance_2026_v1";
+    const LOAN_ACC_KEY = "loan_accounts_2026_v1";
+    const LOAN_MONTHS_KEY = "loan_months_2026_v1";
+
+    let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+    let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
+    let loanMonthsMap = JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {};
+
+    const loanIdInputEl = document.getElementById("loanIdInput");
+    const senderInputEl = document.getElementById("senderInput");
+    const startLoanInputEl = document.getElementById("startLoanInput");
+    const ratePresetInputEl = document.getElementById("ratePresetInput");
+    const rateValueWrapperEl = document.getElementById("rateValueWrapper");
+    const rateValueLabelEl = document.getElementById("rateValueLabel");
+    const rateValueInputEl = document.getElementById("rateValueInput");
+    const addLoanAccBtn = document.getElementById("addLoanAccBtn");
+
+    const txLoanIdEl = document.getElementById("txLoanId");
+    const txLoanTypeEl = document.getElementById("txLoanType");
+    const txLoanDateEl = document.getElementById("txLoanDate");
+    const txLoanAmtEl = document.getElementById("txLoanAmt");
+    const txLoanNoteEl = document.getElementById("txLoanNote");
+    const addLoanTxBtn = document.getElementById("addLoanTxBtn");
+    const loanReportListEl = document.getElementById("loanReportList");
+
+    txLoanDateEl.value = new Date().toISOString().split("T")[0];
+
+    function applyPresetUI(presetVal, existingVal) {
+      if (presetVal === "none") {
+        rateValueWrapperEl.style.display = "none";
+        rateValueInputEl.value = "";
+      } else if (presetVal === "mfi_1370") {
+        rateValueWrapperEl.style.display = "block";
+        rateValueLabelEl.textContent = "लघुवित्त वार्षिक ब्याजदर % (हालको अधिकतम सीमा 13.70%):";
+        rateValueInputEl.value = existingVal !== undefined ? existingVal : "13.70";
+      } else if (presetVal === "bank_950") {
+        rateValueWrapperEl.style.display = "block";
+        rateValueLabelEl.textContent = "बैंक कर्जा वार्षिक ब्याजदर % (आफ्नो बैंकको दर मिलाउनुहोस्):";
+        rateValueInputEl.value = existingVal !== undefined ? existingVal : "9.50";
+      } else if (presetVal === "village_3") {
+        rateValueWrapperEl.style.display = "block";
+        rateValueLabelEl.textContent = "गाउँको सयको दर (मासिक १०० मा कति — डिफल्ट 3):";
+        rateValueInputEl.value = existingVal !== undefined ? existingVal : "3";
+      } else if (presetVal === "village_2") {
+        rateValueWrapperEl.style.display = "block";
+        rateValueLabelEl.textContent = "गाउँको सयको दर (मासिक १०० मा कति — डिफल्ट 2):";
+        rateValueInputEl.value = existingVal !== undefined ? existingVal : "2";
+      } else {
+        rateValueWrapperEl.style.display = "block";
+        rateValueLabelEl.textContent = "वार्षिक ब्याजदर %:";
+        rateValueInputEl.value = existingVal !== undefined ? existingVal : "";
+      }
+    }
+
+    ratePresetInputEl.addEventListener("change", function () {
+      applyPresetUI(ratePresetInputEl.value);
+    });
+    applyPresetUI(ratePresetInputEl.value);
+
+    function saveLoans() {
+      localStorage.setItem(LOAN_ACC_KEY, JSON.stringify(loanAccounts));
+    }
+
+    function saveTx() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+    }
+
+    function saveMonths() {
+      localStorage.setItem(LOAN_MONTHS_KEY, JSON.stringify(loanMonthsMap));
+    }
+
+    function getRateConfig(acc) {
+      const preset = acc.ratePreset || "none";
+      const val = Number(acc.rateValue) || 0;
+      if (preset === "none" || val <= 0) {
+        return { label: "ब्याजदर: 0%", monthlyRateDecimal: 0 };
+      }
+      if (preset === "village_3" || preset === "village_2") {
+        return {
+          label: `ब्याजदर: १०० को ${val} (मासिक ${val}%)`,
+          monthlyRateDecimal: val / 100
+        };
+      }
+      if (preset === "mfi_1370") {
+        return {
+          label: `लघुवित्त दर: ${val}% वार्षिक`,
+          monthlyRateDecimal: (val / 100) / 12
+        };
+      }
+      if (preset === "bank_950") {
+        return {
+          label: `बैंक दर: ${val}% वार्षिक`,
+          monthlyRateDecimal: (val / 100) / 12
+        };
+      }
+      return {
+        label: `ब्याजदर: ${val}% वार्षिक`,
+        monthlyRateDecimal: (val / 100) / 12
+      };
+    }
+
+    function renderLoanReport() {
+      const map = new Map();
+
+      loanAccounts.forEach(acc => {
+        const key = acc.loanId.toUpperCase();
+        map.set(key, {
+          loanId: key,
+          sender: acc.sender || "अज्ञात",
+          startingLoan: Number(acc.startingLoan) || 0,
+          ratePreset: acc.ratePreset || "none",
+          rateValue: Number(acc.rateValue) || 0,
+          extraReceived: 0,
+          paidLoan: 0
+        });
+      });
+
+      transactions.forEach(tx => {
+        if (!tx.loanId) return;
+        const key = String(tx.loanId).trim().toUpperCase();
+        if (!key) return;
+
+        if (!map.has(key)) {
+          map.set(key, {
+            loanId: key,
+            sender: tx.description || "ऋण खाता",
+            startingLoan: 0,
+            ratePreset: "none",
+            rateValue: 0,
+            extraReceived: 0,
+            paidLoan: 0
+          });
+        }
+
+        const record = map.get(key);
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "Loan received") {
+          record.extraReceived += amt;
+        } else if (tx.type === "Loan repayment") {
+          record.paidLoan += amt;
+        }
+      });
+
+      loanReportListEl.innerHTML = "";
+      if (map.size === 0) {
+        loanReportListEl.innerHTML = "<p style='color:#64748b;font-size:13px;'>अहिलेसम्म कुनै ऋण खाता थपिएको छैन।</p>";
+        return;
+      }
+
+      map.forEach(rec => {
+        const totalPrincipal = rec.startingLoan + rec.extraReceived;
+        const duePrincipal = Math.max(0, totalPrincipal - rec.paidLoan);
+        const months = Number(loanMonthsMap[rec.loanId]) || 1;
+        const rateCfg = getRateConfig(rec);
+        const monthlyInterest = duePrincipal * rateCfg.monthlyRateDecimal;
+        const estimatedInterest = monthlyInterest * months;
+        const totalWithInterest = duePrincipal + estimatedInterest;
+
+        const div = document.createElement("div");
+        div.className = "loan-card";
+        div.innerHTML = `
+          <div class="loan-top">
+            <strong>${rec.sender}</strong>
+            <span class="loan-id">${rec.loanId}</span>
+          </div>
+          <div class="rate-pill">${rateCfg.label}</div>
+          <div class="loan-stats">
+            कुल साँवा ऋण: <strong>रु ${totalPrincipal.toLocaleString()}</strong><br>
+            तिरेको साँवा: <strong style="color:#15803d;">रु ${rec.paidLoan.toLocaleString()}</strong><br>
+            बाँकी साँवा ऋण: <strong style="color:#c2410c;">रु ${duePrincipal.toLocaleString()}</strong><br>
+            अनुमानित मासिक ब्याज: <strong>रु ${Math.round(monthlyInterest).toLocaleString()}</strong><br>
+            अनुमानित कुल ब्याज (${months} महिना): <strong style="color:#0369a1;">रु ${Math.round(estimatedInterest).toLocaleString()}</strong><br>
+            साँवा + अनुमानित ब्याज: <strong>रु ${Math.round(totalWithInterest).toLocaleString()}</strong>
+          </div>
+          <div class="month-box">
+            <span>महिना संख्या:</span>
+            <input type="number" min="1" step="1" value="${months}" data-loan-id="${rec.loanId}" class="month-input">
+            <span style="color:#64748b;">महिनाको ब्याज हिसाब</span>
+          </div>
+        `;
+        loanReportListEl.appendChild(div);
+      });
+
+      document.querySelectorAll(".month-input").forEach(input => {
+        input.addEventListener("input", function () {
+          const id = this.getAttribute("data-loan-id");
+          const val = Math.max(1, Number(this.value) || 1);
+          loanMonthsMap[id] = val;
+          saveMonths();
+          renderLoanReport();
+        });
+      });
+    }
+
+    addLoanAccBtn.addEventListener("click", function () {
+      const loanId = loanIdInputEl.value.trim().toUpperCase();
+      const sender = senderInputEl.value.trim();
+      const startingLoan = Number(startLoanInputEl.value) || 0;
+      const ratePreset = ratePresetInputEl.value;
+      const rateValue = ratePreset === "none" ? 0 : (Number(rateValueInputEl.value) || 0);
+
+      if (!loanId || startingLoan <= 0) {
+        alert("कृपया सही Loan ID र सुरुको ऋण रकम राख्नुहोस्।");
+        return;
+      }
+
+      const existingIdx = loanAccounts.findIndex(a => a.loanId.toUpperCase() === loanId);
+      const newObj = {
+        loanId,
+        sender: sender || (existingIdx >= 0 ? loanAccounts[existingIdx].sender : loanId),
+        startingLoan,
+        ratePreset,
+        rateValue
+      };
+
+      if (existingIdx >= 0) {
+        loanAccounts[existingIdx] = newObj;
+      } else {
+        loanAccounts.push(newObj);
+      }
+
+      saveLoans();
+      renderLoanReport();
+
+      loanIdInputEl.value = "";
+      senderInputEl.value = "";
+      startLoanInputEl.value = "";
+      applyPresetUI(ratePresetInputEl.value);
+    });
+
+    addLoanTxBtn.addEventListener("click", function () {
+      const loanId = txLoanIdEl.value.trim().toUpperCase();
+      const type = txLoanTypeEl.value;
+      const date = txLoanDateEl.value;
+      const amount = Number(txLoanAmtEl.value);
+      const note = txLoanNoteEl.value.trim();
+
+      if (!loanId || !date || isNaN(amount) || amount <= 0) {
+        alert("कृपया Loan ID, मिति र सही रकम राख्नुहोस्।");
+        return;
+      }
+
+      transactions.push({
+        id: Date.now(),
+        date,
+        currency: "NPR",
+        type,
+        account: "Nepal bank account",
+        loanId,
+        amount,
+        description: note || `${loanId} ${type}`
+      });
+
+      saveTx();
+      renderLoanReport();
+
+      txLoanIdEl.value = "";
+      txLoanAmtEl.value = "";
+      txLoanNoteEl.value = "";
+    });
+
+    window.addEventListener("pageshow", () => {
+      transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+      loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
+      loanMonthsMap = JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {};
+      renderLoanReport();
+    });
+
+    renderLoanReport();
+  </script>
+</body>
+</html>

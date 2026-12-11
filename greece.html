@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ग्रीस खाता (Euro €)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      margin: 0;
+      padding: 16px 16px 40px 16px;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      text-decoration: none;
+      color: #15803d;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 14px 0; font-size: 22px; }
+    .box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .stat-card {
+      background: #f8fafc;
+      padding: 10px 6px;
+      border-radius: 10px;
+    }
+    .stat-card span { display: block; font-size: 11px; color: #64748b; }
+    .stat-card strong { font-size: 15px; }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-save {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background-color: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #historyList { list-style: none; padding: 0; margin: 0; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .meta { font-size: 12px; color: #64748b; }
+    .inc { color: #15803d; font-weight: 700; }
+    .exp { color: #b91c1c; font-weight: 700; }
+    .del-btn {
+      padding: 5px 9px;
+      font-size: 11px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
+  <h1>ग्रीस खाता र मासिक रिपोर्ट (€)</h1>
+
+  <div class="box">
+    <label for="monthFilter">महिना अनुसार फिल्टर (Monthly Report):</label>
+    <select id="monthFilter">
+      <option value="ALL">सबै महिना (All Months)</option>
+    </select>
+  </div>
+
+  <div class="box">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>कुल आम्दानी</span>
+        <strong id="gIncome" class="inc">€0</strong>
+      </div>
+      <div class="stat-card">
+        <span>कुल खर्च</span>
+        <strong id="gExpense" class="exp">€0</strong>
+      </div>
+      <div class="stat-card">
+        <span>बाँकी बचत</span>
+        <strong id="gBalance">€0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2 style="margin:0 0 8px 0; font-size:17px;">नयाँ ग्रीस कारोबार थप्नुहोस्</h2>
+    <label for="gDate">मिति (Date):</label>
+    <input type="date" id="gDate">
+
+    <label for="gType">प्रकार:</label>
+    <select id="gType">
+      <option value="income">आम्दानी (Income +)</option>
+      <option value="Household expense">घरायसी खर्च (Household -)</option>
+      <option value="other expense">अन्य खर्च (Other expense -)</option>
+      <option value="Bank withdrawal">बैंक झिकेको (Bank withdrawal -)</option>
+    </select>
+
+    <label for="gAccount">खाता:</label>
+    <select id="gAccount">
+      <option value="greece bank account">Greece Bank Account</option>
+      <option value="Cash in hand">Cash in hand</option>
+    </select>
+
+    <label for="gNote">विवरण:</label>
+    <input type="text" id="gNote" placeholder="जस्तै: Work, Food, Vegetables">
+
+    <label for="gAmount">रकम (€):</label>
+    <input type="number" id="gAmount" step="any" placeholder="जस्तै: 50">
+
+    <button type="button" class="btn-save" id="addGreeceBtn">हिसाब थप्नुहोस्</button>
+  </div>
+
+  <div class="box">
+    <h2 style="margin:0 0 8px 0; font-size:17px;">ग्रीस कारोबार सूची</h2>
+    <ul id="historyList"></ul>
+  </div>
+
+  <script>
+    const DATA_KEY = "my_finance_2026_v1";
+    let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+
+    const monthFilterEl = document.getElementById("monthFilter");
+    const gDateEl = document.getElementById("gDate");
+    const gTypeEl = document.getElementById("gType");
+    const gAccountEl = document.getElementById("gAccount");
+    const gNoteEl = document.getElementById("gNote");
+    const gAmountEl = document.getElementById("gAmount");
+    const addGreeceBtn = document.getElementById("addGreeceBtn");
+    const historyListEl = document.getElementById("historyList");
+
+    gDateEl.value = new Date().toISOString().split("T")[0];
+
+    function saveAll() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+    }
+
+    function deleteTx(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      saveAll();
+      populateMonths();
+      renderGreece();
+    }
+
+    function populateMonths() {
+      const currentVal = monthFilterEl.value;
+      const months = new Set();
+
+      transactions.forEach(tx => {
+        if (tx.currency === "Euro" && tx.date) {
+          months.add(tx.date.slice(0, 7)); // YYYY-MM
+        }
+      });
+
+      const sortedMonths = Array.from(months).sort().reverse();
+      monthFilterEl.innerHTML = `<option value="ALL">सबै महिना (All Months)</option>`;
+      sortedMonths.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        monthFilterEl.appendChild(opt);
+      });
+
+      if (sortedMonths.includes(currentVal)) {
+        monthFilterEl.value = currentVal;
+      }
+    }
+
+    function renderGreece() {
+      const selectedMonth = monthFilterEl.value;
+      let income = 0;
+      let expense = 0;
+      historyListEl.innerHTML = "";
+
+      const euroTx = transactions
+        .filter(tx => tx.currency === "Euro")
+        .filter(tx => selectedMonth === "ALL" || (tx.date && tx.date.startsWith(selectedMonth)));
+
+      if (euroTx.length === 0) {
+        historyListEl.innerHTML = "<p style='color:#64748b;font-size:13px;'>छानिएको अवधिमा Euro कारोबार भेटिएन।</p>";
+      }
+
+      for (let i = euroTx.length - 1; i >= 0; i--) {
+        const tx = euroTx[i];
+        const amt = Number(tx.amount) || 0;
+
+        if (tx.type === "income") {
+          income += amt;
+        } else {
+          expense += amt;
+        }
+
+        const li = document.createElement("li");
+        li.className = "history-item";
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <strong>${tx.description || tx.type}</strong>
+          <div class="meta">${tx.date || ""} • ${tx.type} (${tx.account || ""})</div>
+        `;
+
+        const right = document.createElement("div");
+        right.style.textAlign = "right";
+        const sign = tx.type === "income" ? "+€" : "-€";
+        const cls = tx.type === "income" ? "inc" : "exp";
+        right.innerHTML = `<span class="${cls}">${sign}${amt.toLocaleString()}</span><br>`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "मेटाउनुहोस्";
+        delBtn.onclick = () => deleteTx(tx.id);
+
+        right.appendChild(delBtn);
+        li.appendChild(left);
+        li.appendChild(right);
+        historyListEl.appendChild(li);
+      }
+
+      document.getElementById("gIncome").textContent = "€" + income.toLocaleString();
+      document.getElementById("gExpense").textContent = "€" + expense.toLocaleString();
+      document.getElementById("gBalance").textContent = "€" + (income - expense).toLocaleString();
+    }
+
+    addGreeceBtn.addEventListener("click", function () {
+      const date = gDateEl.value;
+      const type = gTypeEl.value;
+      const account = gAccountEl.value;
+      const note = gNoteEl.value.trim();
+      const amount = Number(gAmountEl.value);
+
+      if (!date || isNaN(amount) || amount <= 0) {
+        alert("कृपया सही मिति र रकम राख्नुहोस्।");
+        return;
+      }
+
+      transactions.push({
+        id: Date.now(),
+        date,
+        currency: "Euro",
+        type,
+        account,
+        loanId: "",
+        amount,
+        description: note || type
+      });
+
+      saveAll();
+      populateMonths();
+      renderGreece();
+
+      gNoteEl.value = "";
+      gAmountEl.value = "";
+    });
+
+    monthFilterEl.addEventListener("change", renderGreece);
+    window.addEventListener("pageshow", () => {
+      transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+      populateMonths();
+      renderGreece();
+    });
+
+    populateMonths();
+    renderGreece();
+  </script>
+</body>
+</html>

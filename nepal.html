@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>नेपाल बैंक र बचत (NPR रु)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      margin: 0;
+      padding: 16px 16px 40px 16px;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      text-decoration: none;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 14px 0; font-size: 22px; }
+    .box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-card {
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .stat-card span { display: block; font-size: 11px; color: #64748b; }
+    .stat-card strong { font-size: 15px; }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-blue {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-green {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background-color: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #historyList { list-style: none; padding: 0; margin: 0; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .meta { font-size: 12px; color: #64748b; }
+    .pos { color: #15803d; font-weight: 700; }
+    .neg { color: #b91c1c; font-weight: 700; }
+    .del-btn {
+      padding: 5px 9px;
+      font-size: 11px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
+  <h1>नेपाल बैंक र बचत (NPR रु)</h1>
+
+  <div class="box">
+    <div class="grid-2">
+      <div class="stat-card">
+        <span>हालको बैंक ब्यालेन्स</span>
+        <strong id="nBankBal" class="pos">रु 0</strong>
+      </div>
+      <div class="stat-card">
+        <span>आपत्कालीन बचत (Emergency)</span>
+        <strong id="nEmergency" style="color:#1d4ed8;">रु 0</strong>
+      </div>
+      <div class="stat-card">
+        <span>कुल बैंक जम्मा (Deposit)</span>
+        <strong id="nDeposit">रु 0</strong>
+      </div>
+      <div class="stat-card">
+        <span>नेपाल जम्मा खर्च</span>
+        <strong id="nExpense" class="neg">रु 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- सुरुको मौज्दात (Opening Balance) -->
+  <div class="box">
+    <h2 style="margin:0 0 6px 0; font-size:16px;">सुरुको बैंक मौज्दात (Opening Balance)</h2>
+    <label for="openingInput">Opening Balance (रु):</label>
+    <input type="number" id="openingInput" step="any" placeholder="जस्तै: 3349">
+    <button type="button" class="btn-blue" id="saveOpeningBtn">Opening Balance सेभ गर्नुहोस्</button>
+  </div>
+
+  <!-- नयाँ नेपाल कारोबार -->
+  <div class="box">
+    <h2 style="margin:0 0 8px 0; font-size:17px;">नयाँ नेपाल कारोबार थप्नुहोस्</h2>
+
+    <label for="nDate">मिति (Date):</label>
+    <input type="date" id="nDate">
+
+    <label for="nType">कारोबार प्रकार:</label>
+    <select id="nType">
+      <option value="Bank deposit">बैंक जम्मा (Bank deposit +)</option>
+      <option value="Bank withdrawal">बैंक झिकेको (Bank withdrawal -)</option>
+      <option value="Household expense">घरायसी खर्च (Household -)</option>
+      <option value="other expense">अन्य खर्च (Other expense -)</option>
+      <option value="Emergency saving">आपत्कालीन बचत (Emergency saving)</option>
+    </select>
+
+    <label for="nAccount">खाता:</label>
+    <select id="nAccount">
+      <option value="Nepal bank account">Nepal Bank Account</option>
+      <option value="Cash in hand">Cash in hand</option>
+    </select>
+
+    <label for="nNote">विवरण:</label>
+    <input type="text" id="nNote" placeholder="जस्तै: Send money, Home, Medical">
+
+    <label for="nAmount">रकम (रु):</label>
+    <input type="number" id="nAmount" step="any" placeholder="जस्तै: 10000">
+
+    <button type="button" class="btn-green" id="addNepalBtn">हिसाब थप्नुहोस्</button>
+  </div>
+
+  <div class="box">
+    <h2 style="margin:0 0 8px 0; font-size:17px;">नेपाल कारोबार स्टेटमेन्ट</h2>
+    <ul id="historyList"></ul>
+  </div>
+
+  <script>
+    const DATA_KEY = "my_finance_2026_v1";
+    const BANK_OPENING_KEY = "nepal_bank_opening_v1";
+
+    let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+    const openingInputEl = document.getElementById("openingInput");
+    const saveOpeningBtn = document.getElementById("saveOpeningBtn");
+    const nDateEl = document.getElementById("nDate");
+    const nTypeEl = document.getElementById("nType");
+    const nAccountEl = document.getElementById("nAccount");
+    const nNoteEl = document.getElementById("nNote");
+    const nAmountEl = document.getElementById("nAmount");
+    const addNepalBtn = document.getElementById("addNepalBtn");
+    const historyListEl = document.getElementById("historyList");
+
+    nDateEl.value = new Date().toISOString().split("T")[0];
+    openingInputEl.value = localStorage.getItem(BANK_OPENING_KEY) || "";
+
+    function saveAll() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+    }
+
+    function deleteTx(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      saveAll();
+      renderNepal();
+    }
+
+    function renderNepal() {
+      const opening = Number(localStorage.getItem(BANK_OPENING_KEY)) || 0;
+      let bankBal = opening;
+      let depositTotal = 0;
+      let expenseTotal = 0;
+      let emergencyTotal = 0;
+
+      const nprTx = transactions.filter(tx => tx.currency === "NPR");
+      const itemsWithRunningBal = [];
+
+      nprTx.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+
+        if (tx.account === "Nepal bank account") {
+          if (tx.type === "Bank deposit" || tx.type === "income") {
+            bankBal += amt;
+          } else if (
+            tx.type === "Bank withdrawal" ||
+            tx.type === "Household expense" ||
+            tx.type === "other expense" ||
+            tx.type === "Loan repayment"
+          ) {
+            bankBal -= amt;
+          }
+        }
+
+        if (tx.type === "Bank deposit") depositTotal += amt;
+        if (tx.type === "Household expense" || tx.type === "other expense") expenseTotal += amt;
+        if (tx.type === "Emergency saving") emergencyTotal += amt;
+
+        itemsWithRunningBal.push({
+          ...tx,
+          runningBankBal: bankBal
+        });
+      });
+
+      document.getElementById("nBankBal").textContent = "रु " + bankBal.toLocaleString();
+      document.getElementById("nEmergency").textContent = "रु " + emergencyTotal.toLocaleString();
+      document.getElementById("nDeposit").textContent = "रु " + depositTotal.toLocaleString();
+      document.getElementById("nExpense").textContent = "रु " + expenseTotal.toLocaleString();
+
+      historyListEl.innerHTML = "";
+      if (itemsWithRunningBal.length === 0) {
+        historyListEl.innerHTML = "<p style='color:#64748b;font-size:13px;'>अहिलेसम्म कुनै NPR कारोबार छैन।</p>";
+        return;
+      }
+
+      for (let i = itemsWithRunningBal.length - 1; i >= 0; i--) {
+        const item = itemsWithRunningBal[i];
+        const amt = Number(item.amount) || 0;
+        const isPlus = item.type === "Bank deposit" || item.type === "income";
+
+        const li = document.createElement("li");
+        li.className = "history-item";
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <strong>${item.description || item.type}</strong>
+          <div class="meta">${item.date || ""} • ${item.type} (${item.account || ""})</div>
+          <div class="meta">बैंक ब्यालेन्स: रु ${item.runningBankBal.toLocaleString()}</div>
+        `;
+
+        const right = document.createElement("div");
+        right.style.textAlign = "right";
+        right.innerHTML = `<span class="${isPlus ? "pos" : "neg"}">${isPlus ? "+रु " : "-रु "}${amt.toLocaleString()}</span><br>`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "मेटाउनुहोस्";
+        delBtn.onclick = () => deleteTx(item.id);
+
+        right.appendChild(delBtn);
+        li.appendChild(left);
+        li.appendChild(right);
+        historyListEl.appendChild(li);
+      }
+    }
+
+    saveOpeningBtn.addEventListener("click", function () {
+      const val = Number(openingInputEl.value) || 0;
+      localStorage.setItem(BANK_OPENING_KEY, String(val));
+      renderNepal();
+      alert("Opening Balance सेभ भयो।");
+    });
+
+    addNepalBtn.addEventListener("click", function () {
+      const date = nDateEl.value;
+      const type = nTypeEl.value;
+      const account = nAccountEl.value;
+      const note = nNoteEl.value.trim();
+      const amount = Number(nAmountEl.value);
+
+      if (!date || isNaN(amount) || amount <= 0) {
+        alert("कृपया सही मिति र रकम राख्नुहोस्।");
+        return;
+      }
+
+      transactions.push({
+        id: Date.now(),
+        date,
+        currency: "NPR",
+        type,
+        account,
+        loanId: "",
+        amount,
+        description: note || type
+      });
+
+      saveAll();
+      renderNepal();
+
+      nNoteEl.value = "";
+      nAmountEl.value = "";
+    });
+
+    window.addEventListener("pageshow", () => {
+      transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+      openingInputEl.value = localStorage.getItem(BANK_OPENING_KEY) || "";
+      renderNepal();
+    });
+
+    renderNepal();
+  </script>
+</body>
+</html>
