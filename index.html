@@ -46,7 +46,7 @@
     /* नेभिगेसन ट्याबहरू */
     .nav-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px;
       margin-bottom: 16px;
     }
@@ -84,6 +84,7 @@
     }
     .dash-card.nepal::before { background: var(--blue); }
     .dash-card.loan::before { background: var(--orange); }
+    .dash-card.school-fee::before { background: #7c3aed; }
 
     .card-top {
       display: flex;
@@ -279,6 +280,7 @@
     <a href="greece.html" class="nav-btn">🇬🇷 ग्रीस खाता</a>
     <a href="nepal.html" class="nav-btn">🇳🇵 नेपाल बैंक</a>
     <a href="loans.html" class="nav-btn">📋 ऋण खाता</a>
+    <a href="school-fee.html" class="nav-btn">🎓 स्कूल फी खाता</a>
   </div>
 
   <!-- १. ग्रीस खाता कार्ड -->
@@ -342,7 +344,27 @@
     <a href="loans.html" class="card-link">L001–L008 ऋण र ब्याज तालिका हेर्नुहोस् →</a>
   </div>
 
-  <!-- ४. नयाँ कारोबार थप्ने फारम (Google Form अनुसार) -->
+  <!-- ४. स्कूल फी खाता -->
+  <div class="dash-card school-fee">
+    <div class="card-top">
+      <h2 class="card-title">स्कूल फी खाता (NPR)</h2>
+      <span class="badge" style="background:#ede9fe;color:#6d28d9;">SCHOOL FEE</span>
+    </div>
+    <div class="main-metric" id="schoolFeeBalance">रु 0</div>
+    <div class="sub-grid">
+      <div class="sub-item">
+        <span>कुल जम्मा</span>
+        <strong id="schoolFeeDeposits" style="color:var(--green);">रु 0</strong>
+      </div>
+      <div class="sub-item">
+        <span>कुल फी भुक्तानी</span>
+        <strong id="schoolFeePayments" style="color:var(--red);">रु 0</strong>
+      </div>
+    </div>
+    <a href="school-fee.html" class="card-link">स्कूल फी खाता विवरण हेर्नुहोस् →</a>
+  </div>
+
+  <!-- ५. नयाँ कारोबार थप्ने फारम (Google Form अनुसार) -->
   <div class="form-card">
     <h2>नयाँ कारोबार थप्नुहोस्</h2>
 
@@ -411,7 +433,7 @@
     <button type="button" class="btn-primary" id="saveTxBtn">कारोबार सेभ गर्नुहोस्</button>
   </div>
 
-  <!-- ५. पछिल्ला कारोबार सूची -->
+  <!-- ६. पछिल्ला कारोबार सूची -->
   <div class="form-card">
     <div class="card-header-row">
       <h2 style="margin:0;">पछिल्ला कारोबारहरू</h2>
@@ -420,7 +442,7 @@
     <ul class="tx-list" id="recentTxList"></ul>
   </div>
 
-  <!-- ६. ब्याकअप, रिस्टोर र रिसेट -->
+  <!-- ७. ब्याकअप, रिस्टोर र रिसेट -->
   <div class="form-card">
     <h2>डेटा ब्याकअप र सुरक्षा</h2>
     <div class="row-3">
@@ -436,6 +458,8 @@
     const BANK_OPENING_KEY = "nepal_bank_opening_v1";
     const LOAN_ACC_KEY = "loan_accounts_2026_v1";
     const LOAN_MONTHS_KEY = "loan_months_2026_v1";
+    const SCHOOL_FEE_KEY = "school_fee_transactions_v1";
+    const SCHOOL_FEE_OPENING_KEY = "school_fee_opening_v1";
 
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
     let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
@@ -543,6 +567,21 @@
       let nBankBalance = bankOpening;
       let nExpense = 0;
       let emergencyTotal = 0;
+      const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
+      const schoolFeeOpening = Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0;
+      let schoolFeeBalance = schoolFeeOpening;
+      let schoolFeeDeposits = 0;
+      let schoolFeePayments = 0;
+      schoolFeeTransactions.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "deposit") {
+          schoolFeeBalance += amt;
+          schoolFeeDeposits += amt;
+        } else if (tx.type === "payment") {
+          schoolFeeBalance -= amt;
+          schoolFeePayments += amt;
+        }
+      });
 
       let unlinkedLoanReceived = 0;
       let unlinkedLoanPaid = 0;
@@ -676,6 +715,9 @@
       document.getElementById("nepalBankBalance").textContent = "रु " + nBankBalance.toLocaleString();
       document.getElementById("emergencySaving").textContent = "रु " + emergencyTotal.toLocaleString();
       document.getElementById("nepalExpense").textContent = "रु " + nExpense.toLocaleString();
+      document.getElementById("schoolFeeBalance").textContent = "रु " + schoolFeeBalance.toLocaleString();
+      document.getElementById("schoolFeeDeposits").textContent = "रु " + schoolFeeDeposits.toLocaleString();
+      document.getElementById("schoolFeePayments").textContent = "रु " + schoolFeePayments.toLocaleString();
 
       document.getElementById("dueLoan").textContent = "बाँकी साँवा: रु " + dueLoan.toLocaleString();
       document.getElementById("totalLoanTaken").textContent = "रु " + totalPrincipal.toLocaleString();
@@ -730,7 +772,9 @@
         transactions: JSON.parse(localStorage.getItem(DATA_KEY)) || [],
         loanAccounts: JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [],
         loanMonths: JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {},
-        nepalBankOpening: Number(localStorage.getItem(BANK_OPENING_KEY)) || 0
+        nepalBankOpening: Number(localStorage.getItem(BANK_OPENING_KEY)) || 0,
+        schoolFeeTransactions: JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [],
+        schoolFeeOpening: Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -766,6 +810,12 @@
           if (parsed.nepalBankOpening !== undefined) {
             localStorage.setItem(BANK_OPENING_KEY, String(Number(parsed.nepalBankOpening) || 0));
           }
+          if (Array.isArray(parsed.schoolFeeTransactions)) {
+            localStorage.setItem(SCHOOL_FEE_KEY, JSON.stringify(parsed.schoolFeeTransactions));
+          }
+          if (parsed.schoolFeeOpening !== undefined) {
+            localStorage.setItem(SCHOOL_FEE_OPENING_KEY, String(Number(parsed.schoolFeeOpening) || 0));
+          }
           renderDashboard();
           alert("ब्याकअप सफलतापूर्वक रिस्टोर भयो।");
         } catch (err) {
@@ -786,6 +836,8 @@
       localStorage.removeItem(LOAN_ACC_KEY);
       localStorage.removeItem(LOAN_MONTHS_KEY);
       localStorage.removeItem(BANK_OPENING_KEY);
+      localStorage.removeItem(SCHOOL_FEE_KEY);
+      localStorage.removeItem(SCHOOL_FEE_OPENING_KEY);
       transactions = [];
       loanAccounts = [];
       renderDashboard();

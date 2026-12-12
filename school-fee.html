@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>स्कूल फी खाता (NPR रु)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      margin: 0;
+      padding: 16px 16px 40px;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      text-decoration: none;
+      color: #6d28d9;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 14px; font-size: 22px; }
+    .box {
+      background: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-card {
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .stat-card span { display: block; font-size: 11px; color: #64748b; }
+    .stat-card strong { font-size: 15px; }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      background: #6d28d9;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #historyList { list-style: none; padding: 0; margin: 0; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .meta { font-size: 12px; color: #64748b; }
+    .pos { color: #15803d; font-weight: 700; }
+    .neg { color: #b91c1c; font-weight: 700; }
+    .del-btn {
+      width: auto;
+      margin-top: 5px;
+      padding: 5px 9px;
+      font-size: 11px;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
+  <h1>स्कूल फी खाता (NPR रु)</h1>
+
+  <div class="box">
+    <div class="grid-2">
+      <div class="stat-card">
+        <span>हालको ब्यालेन्स</span>
+        <strong id="balance">रु 0</strong>
+      </div>
+      <div class="stat-card">
+        <span>सुरुको मौज्दात</span>
+        <strong id="openingBalance">रु 0</strong>
+      </div>
+      <div class="stat-card">
+        <span>कुल जम्मा</span>
+        <strong id="totalDeposits" class="pos">रु 0</strong>
+      </div>
+      <div class="stat-card">
+        <span>कुल फी भुक्तानी</span>
+        <strong id="totalPayments" class="neg">रु 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2 style="margin:0 0 6px;font-size:16px;">सुरुको मौज्दात</h2>
+    <label for="openingInput">सुरुको रकम (रु):</label>
+    <input type="number" id="openingInput" min="0" step="any" placeholder="जस्तै: 5000">
+    <button type="button" id="saveOpeningBtn">सुरुको मौज्दात सेभ गर्नुहोस्</button>
+  </div>
+
+  <div class="box">
+    <h2 style="margin:0 0 8px;font-size:17px;">नयाँ कारोबार थप्नुहोस्</h2>
+    <label for="dateInput">मिति:</label>
+    <input type="date" id="dateInput">
+
+    <label for="typeInput">कारोबार प्रकार:</label>
+    <select id="typeInput">
+      <option value="deposit">खातामा जम्मा (+)</option>
+      <option value="payment">स्कूल फी तिरेको (-)</option>
+    </select>
+
+    <label for="noteInput">विवरण:</label>
+    <input type="text" id="noteInput" placeholder="जस्तै: मासिक फी, परीक्षा शुल्क">
+
+    <label for="amountInput">रकम (रु):</label>
+    <input type="number" id="amountInput" min="0" step="any" placeholder="जस्तै: 5000">
+
+    <button type="button" id="addTransactionBtn">हिसाब थप्नुहोस्</button>
+  </div>
+
+  <div class="box">
+    <h2 style="margin:0 0 8px;font-size:17px;">स्कूल फी खाता स्टेटमेन्ट</h2>
+    <ul id="historyList"></ul>
+  </div>
+
+  <script>
+    const DATA_KEY = "school_fee_transactions_v1";
+    const OPENING_KEY = "school_fee_opening_v1";
+    let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+
+    const openingInputEl = document.getElementById("openingInput");
+    const dateInputEl = document.getElementById("dateInput");
+    const typeInputEl = document.getElementById("typeInput");
+    const noteInputEl = document.getElementById("noteInput");
+    const amountInputEl = document.getElementById("amountInput");
+    const historyListEl = document.getElementById("historyList");
+
+    dateInputEl.value = new Date().toISOString().split("T")[0];
+    openingInputEl.value = localStorage.getItem(OPENING_KEY) || "";
+
+    function render() {
+      const opening = Number(localStorage.getItem(OPENING_KEY)) || 0;
+      let balance = opening;
+      let deposits = 0;
+      let payments = 0;
+      const entries = transactions.map(tx => {
+        const amount = Number(tx.amount) || 0;
+        if (tx.type === "deposit") {
+          balance += amount;
+          deposits += amount;
+        } else {
+          balance -= amount;
+          payments += amount;
+        }
+        return { ...tx, runningBalance: balance };
+      });
+
+      document.getElementById("balance").textContent = "रु " + balance.toLocaleString();
+      document.getElementById("openingBalance").textContent = "रु " + opening.toLocaleString();
+      document.getElementById("totalDeposits").textContent = "रु " + deposits.toLocaleString();
+      document.getElementById("totalPayments").textContent = "रु " + payments.toLocaleString();
+
+      historyListEl.replaceChildren();
+      if (entries.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "meta";
+        empty.textContent = "अहिलेसम्म कुनै स्कूल फी कारोबार छैन।";
+        historyListEl.appendChild(empty);
+        return;
+      }
+
+      entries.reverse().forEach(tx => {
+        const li = document.createElement("li");
+        li.className = "history-item";
+        const left = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = tx.description || (tx.type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको");
+        const detail = document.createElement("div");
+        detail.className = "meta";
+        detail.textContent = `${tx.date || ""} • ${tx.type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको"}`;
+        const running = document.createElement("div");
+        running.className = "meta";
+        running.textContent = "बाँकी ब्यालेन्स: रु " + tx.runningBalance.toLocaleString();
+        left.append(title, detail, running);
+
+        const right = document.createElement("div");
+        right.style.textAlign = "right";
+        const amount = document.createElement("strong");
+        amount.className = tx.type === "deposit" ? "pos" : "neg";
+        amount.textContent = `${tx.type === "deposit" ? "+" : "-"}रु ${Number(tx.amount).toLocaleString()}`;
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "del-btn";
+        deleteButton.textContent = "मेटाउनुहोस्";
+        deleteButton.addEventListener("click", () => {
+          transactions = transactions.filter(item => item.id !== tx.id);
+          save();
+          render();
+        });
+        right.append(amount, document.createElement("br"), deleteButton);
+        li.append(left, right);
+        historyListEl.appendChild(li);
+      });
+    }
+
+    function save() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+    }
+
+    document.getElementById("saveOpeningBtn").addEventListener("click", () => {
+      const value = Number(openingInputEl.value);
+      if (!Number.isFinite(value) || value < 0) {
+        alert("कृपया सही सुरुवाती रकम राख्नुहोस्।");
+        return;
+      }
+      localStorage.setItem(OPENING_KEY, String(value));
+      render();
+      alert("सुरुको मौज्दात सेभ भयो।");
+    });
+
+    document.getElementById("addTransactionBtn").addEventListener("click", () => {
+      const date = dateInputEl.value;
+      const amount = Number(amountInputEl.value);
+      if (!date || !Number.isFinite(amount) || amount <= 0) {
+        alert("कृपया सही मिति र रकम राख्नुहोस्।");
+        return;
+      }
+
+      const type = typeInputEl.value;
+      const note = noteInputEl.value.trim();
+      transactions.push({
+        id: Date.now(),
+        date,
+        type,
+        amount,
+        description: note || (type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको")
+      });
+      save();
+      render();
+      noteInputEl.value = "";
+      amountInputEl.value = "";
+    });
+
+    window.addEventListener("pageshow", () => {
+      transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+      openingInputEl.value = localStorage.getItem(OPENING_KEY) || "";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
