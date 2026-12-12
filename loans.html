@@ -124,6 +124,36 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .tx-edit-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .tx-edit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 5px 0;
+    }
+    .tx-edit-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .tx-action-btn {
+      width: auto;
+      margin: 0;
+      padding: 5px 7px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .tx-edit { background: #e0f2fe; color: #0369a1; }
+    .tx-delete { background: #fee2e2; color: #b91c1c; }
   </style>
 </head>
 <body>
@@ -133,7 +163,7 @@
 
   <!-- नयाँ ऋण खाता खोल्ने -->
   <div class="box">
-    <h2 style="margin:0 0 8px 0; font-size:17px;">नयाँ ऋण खाता थप्नुहोस्</h2>
+    <h2 id="loanFormTitle" style="margin:0 0 8px 0; font-size:17px;">नयाँ ऋण खाता थप्नुहोस्</h2>
 
     <div class="row-2">
       <div>
@@ -221,6 +251,7 @@
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
     let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
     let loanMonthsMap = JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {};
+    let editingLoanId = null;
 
     const loanIdInputEl = document.getElementById("loanIdInput");
     const senderInputEl = document.getElementById("senderInput");
@@ -238,6 +269,7 @@
     const txLoanNoteEl = document.getElementById("txLoanNote");
     const addLoanTxBtn = document.getElementById("addLoanTxBtn");
     const loanReportListEl = document.getElementById("loanReportList");
+    const loanFormTitleEl = document.getElementById("loanFormTitle");
 
     txLoanDateEl.value = new Date().toISOString().split("T")[0];
 
@@ -327,7 +359,8 @@
           ratePreset: acc.ratePreset || "none",
           rateValue: Number(acc.rateValue) || 0,
           extraReceived: 0,
-          paidLoan: 0
+          paidLoan: 0,
+          transactions: []
         });
       });
 
@@ -344,12 +377,14 @@
             ratePreset: "none",
             rateValue: 0,
             extraReceived: 0,
-            paidLoan: 0
+            paidLoan: 0,
+            transactions: []
           });
         }
 
         const record = map.get(key);
         const amt = Number(tx.amount) || 0;
+        record.transactions.push(tx);
         if (tx.type === "Loan received") {
           record.extraReceived += amt;
         } else if (tx.type === "Loan repayment") {
@@ -371,6 +406,19 @@
         const monthlyInterest = duePrincipal * rateCfg.monthlyRateDecimal;
         const estimatedInterest = monthlyInterest * months;
         const totalWithInterest = duePrincipal + estimatedInterest;
+        const transactionRows = rec.transactions
+          .slice()
+          .reverse()
+          .map(tx => `
+            <div class="tx-edit-row">
+              <span>${tx.date || ""} • ${tx.type === "Loan repayment" ? "तिरेको" : "थप ऋण"} • रु ${Number(tx.amount || 0).toLocaleString()}<br>
+              <span style="color:#64748b;">${tx.description || ""}</span></span>
+              <span class="tx-edit-actions">
+                <button type="button" class="tx-action-btn tx-edit" data-tx-id="${tx.id}">सम्पादन</button>
+                <button type="button" class="tx-action-btn tx-delete" data-tx-id="${tx.id}">मेट्नुहोस्</button>
+              </span>
+            </div>
+          `).join("");
 
         const div = document.createElement("div");
         div.className = "loan-card";
@@ -394,8 +442,12 @@
             <span style="color:#64748b;">महिनाको ब्याज हिसाब</span>
           </div>
           <button type="button" class="edit-loan-btn" data-loan-id="${rec.loanId}">
-            Loan ID सम्पादन गर्नुहोस्
+            ऋण खाता सम्पादन गर्नुहोस्
           </button>
+          <div class="tx-edit-box">
+            <strong style="font-size:13px;">ऋण हिसाबहरू</strong>
+            ${transactionRows || '<p style="color:#64748b;font-size:12px;">कारोबार छैन।</p>'}
+          </div>
         `;
         loanReportListEl.appendChild(div);
       });
@@ -410,55 +462,64 @@
         });
       });
 
+      document.querySelectorAll(".tx-edit").forEach(button => {
+        button.addEventListener("click", function () {
+          const txId = String(this.getAttribute("data-tx-id"));
+          const tx = transactions.find(item => String(item.id) === txId);
+          if (!tx) return;
+
+          const date = prompt("कारोबार मिति (YYYY-MM-DD):", tx.date || "");
+          if (date === null) return;
+          const amountText = prompt("रकम (रु):", String(tx.amount || ""));
+          if (amountText === null) return;
+          const amount = Number(amountText);
+          if (!date || !Number.isFinite(amount) || amount <= 0) {
+            alert("सही मिति र रकम लेख्नुहोस्।");
+            return;
+          }
+          const type = confirm("OK = ऋण तिरेको (Loan repayment), Cancel = ऋण थप लिएको (Loan received)")
+            ? "Loan repayment"
+            : "Loan received";
+          const description = prompt("विवरण:", tx.description || "") ;
+          if (description === null) return;
+
+          tx.date = date;
+          tx.amount = amount;
+          tx.type = type;
+          tx.description = description.trim() || `${tx.loanId} ${type}`;
+          saveTx();
+          renderLoanReport();
+          alert("ऋण हिसाब सम्पादन भयो।");
+        });
+      });
+
+      document.querySelectorAll(".tx-delete").forEach(button => {
+        button.addEventListener("click", function () {
+          const txId = String(this.getAttribute("data-tx-id"));
+          if (!confirm("यो ऋण हिसाब मेटाउन चाहनुहुन्छ?")) return;
+          transactions = transactions.filter(tx => String(tx.id) !== txId);
+          saveTx();
+          renderLoanReport();
+        });
+      });
+
       document.querySelectorAll(".edit-loan-btn").forEach(button => {
         button.addEventListener("click", function () {
           const oldLoanId = this.getAttribute("data-loan-id");
-          const enteredLoanId = prompt(
-            `Loan ID (${oldLoanId}) को नयाँ ID लेख्नुहोस्:`,
-            oldLoanId
+          const account = loanAccounts.find(acc =>
+            String(acc.loanId || "").trim().toUpperCase() === oldLoanId
           );
-          if (enteredLoanId === null) return;
+          if (!account) return;
 
-          const newLoanId = enteredLoanId.trim().toUpperCase();
-          if (!newLoanId) {
-            alert("Loan ID खाली हुन मिल्दैन।");
-            return;
-          }
-          if (newLoanId === oldLoanId) return;
-
-          const duplicate = loanAccounts.find(acc =>
-            String(acc.loanId || "").trim().toUpperCase() === newLoanId &&
-            String(acc.loanId || "").trim().toUpperCase() !== oldLoanId
-          );
-          if (duplicate) {
-            alert(`Loan ID ${newLoanId} पहिले नै प्रयोगमा छ।`);
-            return;
-          }
-
-          loanAccounts = loanAccounts.map(acc => {
-            if (String(acc.loanId || "").trim().toUpperCase() === oldLoanId) {
-              return { ...acc, loanId: newLoanId };
-            }
-            return acc;
-          });
-
-          transactions = transactions.map(tx => {
-            if (String(tx.loanId || "").trim().toUpperCase() === oldLoanId) {
-              return { ...tx, loanId: newLoanId };
-            }
-            return tx;
-          });
-
-          if (Object.prototype.hasOwnProperty.call(loanMonthsMap, oldLoanId)) {
-            loanMonthsMap[newLoanId] = loanMonthsMap[oldLoanId];
-            delete loanMonthsMap[oldLoanId];
-          }
-
-          saveLoans();
-          saveTx();
-          saveMonths();
-          renderLoanReport();
-          alert(`Loan ID ${oldLoanId} लाई ${newLoanId} मा परिवर्तन भयो।`);
+          editingLoanId = oldLoanId;
+          loanIdInputEl.value = account.loanId || oldLoanId;
+          senderInputEl.value = account.sender || "";
+          startLoanInputEl.value = Number(account.startingLoan) || "";
+          ratePresetInputEl.value = account.ratePreset || "none";
+          applyPresetUI(ratePresetInputEl.value, account.rateValue);
+          loanFormTitleEl.textContent = `${oldLoanId} ऋण खाता सम्पादन`;
+          addLoanAccBtn.textContent = "ऋण खाता परिवर्तन सेभ गर्नुहोस्";
+          document.querySelector("#loanFormTitle").scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
     }
@@ -472,6 +533,50 @@
 
       if (!loanId || startingLoan <= 0) {
         alert("कृपया सही Loan ID र सुरुको ऋण रकम राख्नुहोस्।");
+        return;
+      }
+
+      if (editingLoanId) {
+        const duplicate = loanAccounts.find(acc =>
+          String(acc.loanId || "").trim().toUpperCase() === loanId &&
+          String(acc.loanId || "").trim().toUpperCase() !== editingLoanId
+        );
+        if (duplicate) {
+          alert(`Loan ID ${loanId} पहिले नै प्रयोगमा छ।`);
+          return;
+        }
+
+        const oldLoanId = editingLoanId;
+        loanAccounts = loanAccounts.map(acc => {
+          if (String(acc.loanId || "").trim().toUpperCase() === oldLoanId) {
+            return { loanId, sender: sender || loanId, startingLoan, ratePreset, rateValue };
+          }
+          return acc;
+        });
+        transactions = transactions.map(tx => {
+          if (String(tx.loanId || "").trim().toUpperCase() === oldLoanId) {
+            return { ...tx, loanId };
+          }
+          return tx;
+        });
+        if (Object.prototype.hasOwnProperty.call(loanMonthsMap, oldLoanId)) {
+          loanMonthsMap[loanId] = loanMonthsMap[oldLoanId];
+          delete loanMonthsMap[oldLoanId];
+        }
+
+        saveLoans();
+        saveTx();
+        saveMonths();
+        editingLoanId = null;
+        loanFormTitleEl.textContent = "नयाँ ऋण खाता थप्नुहोस्";
+        addLoanAccBtn.textContent = "ऋण खाता सेभ गर्नुहोस्";
+        renderLoanReport();
+
+        loanIdInputEl.value = "";
+        senderInputEl.value = "";
+        startLoanInputEl.value = "";
+        applyPresetUI(ratePresetInputEl.value);
+        alert("ऋण खाता सम्पादन भयो।");
         return;
       }
 
