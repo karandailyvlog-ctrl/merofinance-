@@ -112,6 +112,18 @@
       padding: 5px 8px;
       font-size: 13px;
     }
+    .edit-loan-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -381,6 +393,9 @@
             <input type="number" min="1" step="1" value="${months}" data-loan-id="${rec.loanId}" class="month-input">
             <span style="color:#64748b;">महिनाको ब्याज हिसाब</span>
           </div>
+          <button type="button" class="edit-loan-btn" data-loan-id="${rec.loanId}">
+            Loan ID सम्पादन गर्नुहोस्
+          </button>
         `;
         loanReportListEl.appendChild(div);
       });
@@ -392,6 +407,58 @@
           loanMonthsMap[id] = val;
           saveMonths();
           renderLoanReport();
+        });
+      });
+
+      document.querySelectorAll(".edit-loan-btn").forEach(button => {
+        button.addEventListener("click", function () {
+          const oldLoanId = this.getAttribute("data-loan-id");
+          const enteredLoanId = prompt(
+            `Loan ID (${oldLoanId}) को नयाँ ID लेख्नुहोस्:`,
+            oldLoanId
+          );
+          if (enteredLoanId === null) return;
+
+          const newLoanId = enteredLoanId.trim().toUpperCase();
+          if (!newLoanId) {
+            alert("Loan ID खाली हुन मिल्दैन।");
+            return;
+          }
+          if (newLoanId === oldLoanId) return;
+
+          const duplicate = loanAccounts.find(acc =>
+            String(acc.loanId || "").trim().toUpperCase() === newLoanId &&
+            String(acc.loanId || "").trim().toUpperCase() !== oldLoanId
+          );
+          if (duplicate) {
+            alert(`Loan ID ${newLoanId} पहिले नै प्रयोगमा छ।`);
+            return;
+          }
+
+          loanAccounts = loanAccounts.map(acc => {
+            if (String(acc.loanId || "").trim().toUpperCase() === oldLoanId) {
+              return { ...acc, loanId: newLoanId };
+            }
+            return acc;
+          });
+
+          transactions = transactions.map(tx => {
+            if (String(tx.loanId || "").trim().toUpperCase() === oldLoanId) {
+              return { ...tx, loanId: newLoanId };
+            }
+            return tx;
+          });
+
+          if (Object.prototype.hasOwnProperty.call(loanMonthsMap, oldLoanId)) {
+            loanMonthsMap[newLoanId] = loanMonthsMap[oldLoanId];
+            delete loanMonthsMap[oldLoanId];
+          }
+
+          saveLoans();
+          saveTx();
+          saveMonths();
+          renderLoanReport();
+          alert(`Loan ID ${oldLoanId} लाई ${newLoanId} मा परिवर्तन भयो।`);
         });
       });
     }
