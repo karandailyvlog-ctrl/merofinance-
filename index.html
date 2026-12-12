@@ -460,6 +460,7 @@
     const LOAN_MONTHS_KEY = "loan_months_2026_v1";
     const SCHOOL_FEE_KEY = "school_fee_transactions_v1";
     const SCHOOL_FEE_OPENING_KEY = "school_fee_opening_v1";
+    const SCHOOL_FEE_SCHOOLS_KEY = "school_fee_schools_v1";
 
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
     let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
@@ -774,7 +775,8 @@
         loanMonths: JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {},
         nepalBankOpening: Number(localStorage.getItem(BANK_OPENING_KEY)) || 0,
         schoolFeeTransactions: JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [],
-        schoolFeeOpening: Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0
+        schoolFeeOpening: Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0,
+        schoolFeeSchools: JSON.parse(localStorage.getItem(SCHOOL_FEE_SCHOOLS_KEY)) || []
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -816,6 +818,9 @@
           if (parsed.schoolFeeOpening !== undefined) {
             localStorage.setItem(SCHOOL_FEE_OPENING_KEY, String(Number(parsed.schoolFeeOpening) || 0));
           }
+          if (Array.isArray(parsed.schoolFeeSchools)) {
+            localStorage.setItem(SCHOOL_FEE_SCHOOLS_KEY, JSON.stringify(parsed.schoolFeeSchools));
+          }
           renderDashboard();
           alert("ब्याकअप सफलतापूर्वक रिस्टोर भयो।");
         } catch (err) {
@@ -838,6 +843,7 @@
       localStorage.removeItem(BANK_OPENING_KEY);
       localStorage.removeItem(SCHOOL_FEE_KEY);
       localStorage.removeItem(SCHOOL_FEE_OPENING_KEY);
+      localStorage.removeItem(SCHOOL_FEE_SCHOOLS_KEY);
       transactions = [];
       loanAccounts = [];
       renderDashboard();

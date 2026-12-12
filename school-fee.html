@@ -88,6 +88,7 @@
       background: #fee2e2;
       color: #b91c1c;
     }
+    .school-add-btn { width: auto; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -133,6 +134,31 @@
       <option value="payment">स्कूल फी तिरेको (-)</option>
     </select>
 
+    <div id="paymentDetails">
+      <label for="childInput">कुन छोरीको फी?</label>
+      <select id="childInput">
+        <option value="Sarala Pun">Sarala Pun</option>
+        <option value="Gungun Pun">Gungun Pun</option>
+      </select>
+
+      <label for="schoolInput">कुन स्कूलको फी?</label>
+      <select id="schoolInput">
+        <option value="">पहिले स्कूलको नाम थप्नुहोस्</option>
+      </select>
+      <div class="grid-2">
+        <div>
+          <label for="schoolNameInput">स्कूलको नाम थप्नुहोस्:</label>
+          <input type="text" id="schoolNameInput" placeholder="स्कूलको नाम">
+        </div>
+        <div>
+          <button type="button" class="school-add-btn" id="addSchoolBtn">स्कूल थप्नुहोस्</button>
+        </div>
+      </div>
+
+      <label for="feeMonthInput">कुन महिनाको फी?</label>
+      <input type="month" id="feeMonthInput">
+    </div>
+
     <label for="noteInput">विवरण:</label>
     <input type="text" id="noteInput" placeholder="जस्तै: मासिक फी, परीक्षा शुल्क">
 
@@ -147,20 +173,75 @@
     <ul id="historyList"></ul>
   </div>
 
+  <div class="box">
+    <h2 style="margin:0 0 8px;font-size:17px;">छोरी अनुसार तिरेको महिनाको सारांश</h2>
+    <div id="daughterSummary"></div>
+  </div>
+
   <script>
     const DATA_KEY = "school_fee_transactions_v1";
     const OPENING_KEY = "school_fee_opening_v1";
+    const SCHOOLS_KEY = "school_fee_schools_v1";
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+    let schools = JSON.parse(localStorage.getItem(SCHOOLS_KEY)) || [];
 
     const openingInputEl = document.getElementById("openingInput");
     const dateInputEl = document.getElementById("dateInput");
     const typeInputEl = document.getElementById("typeInput");
+    const paymentDetailsEl = document.getElementById("paymentDetails");
+    const childInputEl = document.getElementById("childInput");
+    const schoolInputEl = document.getElementById("schoolInput");
+    const schoolNameInputEl = document.getElementById("schoolNameInput");
+    const feeMonthInputEl = document.getElementById("feeMonthInput");
     const noteInputEl = document.getElementById("noteInput");
     const amountInputEl = document.getElementById("amountInput");
     const historyListEl = document.getElementById("historyList");
+    const daughterSummaryEl = document.getElementById("daughterSummary");
 
     dateInputEl.value = new Date().toISOString().split("T")[0];
+    feeMonthInputEl.value = dateInputEl.value.slice(0, 7);
     openingInputEl.value = localStorage.getItem(OPENING_KEY) || "";
+    paymentDetailsEl.hidden = typeInputEl.value !== "payment";
+
+    function renderSchools(selectedSchool = schoolInputEl.value) {
+      schoolInputEl.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = schools.length ? "स्कूल छान्नुहोस्" : "पहिले स्कूलको नाम थप्नुहोस्";
+      schoolInputEl.appendChild(placeholder);
+      schools.forEach(school => {
+        const option = document.createElement("option");
+        option.value = school;
+        option.textContent = school;
+        schoolInputEl.appendChild(option);
+      });
+      if (schools.includes(selectedSchool)) schoolInputEl.value = selectedSchool;
+    }
+
+    document.getElementById("addSchoolBtn").addEventListener("click", () => {
+      const schoolName = schoolNameInputEl.value.trim();
+      if (!schoolName) {
+        alert("कृपया स्कूलको नाम लेख्नुहोस्।");
+        return;
+      }
+      const existingSchool = schools.find(school => school.toLowerCase() === schoolName.toLowerCase());
+      if (existingSchool) {
+        renderSchools(existingSchool);
+        schoolNameInputEl.value = "";
+        alert("यो स्कूलको नाम पहिले नै सूचीमा छ।");
+        return;
+      }
+      schools.push(schoolName);
+      localStorage.setItem(SCHOOLS_KEY, JSON.stringify(schools));
+      renderSchools(schoolName);
+      schoolNameInputEl.value = "";
+    });
+
+    renderSchools();
+
+    typeInputEl.addEventListener("change", () => {
+      paymentDetailsEl.hidden = typeInputEl.value !== "payment";
+    });
 
     function render() {
       const opening = Number(localStorage.getItem(OPENING_KEY)) || 0;
@@ -185,6 +266,21 @@
       document.getElementById("totalPayments").textContent = "रु " + payments.toLocaleString();
 
       historyListEl.replaceChildren();
+      daughterSummaryEl.replaceChildren();
+      ["Sarala Pun", "Gungun Pun"].forEach(child => {
+        const months = [...new Set(
+          transactions
+            .filter(tx => tx.type === "payment" && tx.child === child && tx.feeMonth)
+            .map(tx => tx.feeMonth)
+        )].sort().reverse();
+        const summary = document.createElement("p");
+        summary.className = "meta";
+        const name = document.createElement("strong");
+        name.textContent = child + ": ";
+        summary.append(name, document.createTextNode(months.length ? months.join(", ") : "अहिलेसम्म फी भुक्तानी रेकर्ड छैन"));
+        daughterSummaryEl.appendChild(summary);
+      });
+
       if (entries.length === 0) {
         const empty = document.createElement("p");
         empty.className = "meta";
@@ -201,7 +297,10 @@
         title.textContent = tx.description || (tx.type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको");
         const detail = document.createElement("div");
         detail.className = "meta";
-        detail.textContent = `${tx.date || ""} • ${tx.type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको"}`;
+        const paymentInfo = tx.type === "payment"
+          ? ` • ${tx.child || "छोरी उल्लेख छैन"} • ${tx.school || "स्कूल उल्लेख छैन"} • फी महिना: ${tx.feeMonth || "महिना उल्लेख छैन"}`
+          : "";
+        detail.textContent = `${tx.date || ""} • ${tx.type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको"}${paymentInfo}`;
         const running = document.createElement("div");
         running.className = "meta";
         running.textContent = "बाँकी ब्यालेन्स: रु " + tx.runningBalance.toLocaleString();
@@ -251,11 +350,19 @@
       }
 
       const type = typeInputEl.value;
+      const feeMonth = feeMonthInputEl.value;
+      if (type === "payment" && (!feeMonth || !schoolInputEl.value)) {
+        alert(!schoolInputEl.value ? "कृपया स्कूल छान्नुहोस् वा नयाँ स्कूल थप्नुहोस्।" : "कृपया कुन महिनाको फी तिरेको हो छान्नुहोस्।");
+        return;
+      }
       const note = noteInputEl.value.trim();
       transactions.push({
         id: Date.now(),
         date,
         type,
+        child: type === "payment" ? childInputEl.value : "",
+        school: type === "payment" ? schoolInputEl.value : "",
+        feeMonth: type === "payment" ? feeMonth : "",
         amount,
         description: note || (type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको")
       });
@@ -267,6 +374,8 @@
 
     window.addEventListener("pageshow", () => {
       transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+      schools = JSON.parse(localStorage.getItem(SCHOOLS_KEY)) || [];
+      renderSchools(schoolInputEl.value);
       openingInputEl.value = localStorage.getItem(OPENING_KEY) || "";
       render();
     });
