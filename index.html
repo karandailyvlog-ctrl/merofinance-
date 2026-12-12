@@ -206,6 +206,7 @@
       font-size: 12px;
       color: var(--blue);
       font-weight: 700;
+      white-space: pre-line;
     }
     .btn-primary {
       width: 100%;
@@ -316,6 +317,10 @@
         <strong id="emergencySaving" style="color: var(--blue);">रु 0</strong>
       </div>
       <div class="sub-item">
+        <span>बचत (Savings)</span>
+        <strong id="savingsTotal" style="color: var(--green);">रु 0</strong>
+      </div>
+      <div class="sub-item">
         <span>नेपाल जम्मा खर्च</span>
         <strong id="nepalExpense" style="color: var(--red);">रु 0</strong>
       </div>
@@ -383,6 +388,7 @@
           <option value="Bank deposit">बैंक जम्मा (Bank deposit)</option>
           <option value="Bank withdrawal">बैंक झिकेको (Withdrawal)</option>
           <option value="Emergency saving">आपत्कालीन बचत (Emergency)</option>
+          <option value="Savings">बचत (Savings)</option>
           <option value="Loan received">ऋण लिएको (Loan received)</option>
           <option value="Loan repayment">ऋण तिरेको (Repayment)</option>
         </select>
@@ -492,7 +498,32 @@
       const eurAmt = Number(amountEl.value) || 0;
       const rate = Number(exchangeRateEl.value) || 0;
       const nprAmt = Math.round(eurAmt * rate);
-      nprPreviewNoteEl.textContent = `नेपाल बैंकमा जम्मा हुने अनुमानित रकम: रु ${nprAmt.toLocaleString()}`;
+      const allocation = getNprAllocation(nprAmt);
+      nprPreviewNoteEl.textContent =
+        `नेपालमा आउने कुल रकम: रु ${nprAmt.toLocaleString()}\n` +
+        `आपत्कालीन बचत १५%: रु ${allocation.emergency.toLocaleString()}\n` +
+        `बैंकमा बचत १०%: रु ${allocation.savings.toLocaleString()}\n` +
+        `ऋण २५% (L004/L005 बराबर): रु ${allocation.loanTotal.toLocaleString()} ` +
+          `(L004 रु ${allocation.loanL004.toLocaleString()}, L005 रु ${allocation.loanL005.toLocaleString()})\n` +
+        `स्कूल फी खाता २०%: रु ${allocation.schoolFee.toLocaleString()}\n` +
+        `घरखर्च ३०%: रु ${allocation.household.toLocaleString()}`;
+    }
+
+    function getNprAllocation(nprAmount) {
+      const emergency = Math.round(nprAmount * 0.15);
+      const loanTotal = Math.round(nprAmount * 0.25);
+      const schoolFee = Math.round(nprAmount * 0.20);
+      const household = Math.round(nprAmount * 0.30);
+      const loanL004 = Math.floor(loanTotal / 2);
+      return {
+        emergency,
+        savings: nprAmount - emergency - loanTotal - schoolFee - household,
+        loanTotal,
+        loanL004,
+        loanL005: loanTotal - loanL004,
+        schoolFee,
+        household
+      };
     }
 
     function syncFormByType() {
@@ -511,6 +542,14 @@
         loanIdWrapper.classList.remove("hidden");
         currencyAccountRowEl.classList.remove("hidden");
         currencyEl.value = "NPR";
+        accountTypeEl.value = "Nepal bank account";
+        amountLabelEl.textContent = "रकम (Amount)";
+      } else if (val === "Savings") {
+        sendNepalWrapperEl.classList.add("hidden");
+        loanIdWrapper.classList.add("hidden");
+        currencyAccountRowEl.classList.remove("hidden");
+        currencyEl.value = "NPR";
+        accountTypeEl.value = "Nepal bank account";
         amountLabelEl.textContent = "रकम (Amount)";
       } else {
         sendNepalWrapperEl.classList.add("hidden");
@@ -541,6 +580,10 @@
       const target = transactions.find(t => t.id === id);
       if (target && target.linkId) {
         transactions = transactions.filter(t => t.linkId !== target.linkId);
+        const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
+        localStorage.setItem(SCHOOL_FEE_KEY, JSON.stringify(
+          schoolFeeTransactions.filter(tx => tx.linkId !== target.linkId)
+        ));
       } else {
         transactions = transactions.filter(t => t.id !== id);
       }
@@ -568,6 +611,7 @@
       let nBankBalance = bankOpening;
       let nExpense = 0;
       let emergencyTotal = 0;
+      let savingsTotal = 0;
       const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
       const schoolFeeOpening = Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0;
       let schoolFeeBalance = schoolFeeOpening;
@@ -637,6 +681,9 @@
           }
           if (tx.type === "Emergency saving") {
             emergencyTotal += amt;
+          }
+          if (tx.type === "Savings") {
+            savingsTotal += amt;
           }
 
           if (tx.type === "Loan received" || tx.type === "Loan repayment") {
@@ -715,6 +762,7 @@
 
       document.getElementById("nepalBankBalance").textContent = "रु " + nBankBalance.toLocaleString();
       document.getElementById("emergencySaving").textContent = "रु " + emergencyTotal.toLocaleString();
+      document.getElementById("savingsTotal").textContent = "रु " + savingsTotal.toLocaleString();
       document.getElementById("nepalExpense").textContent = "रु " + nExpense.toLocaleString();
       document.getElementById("schoolFeeBalance").textContent = "रु " + schoolFeeBalance.toLocaleString();
       document.getElementById("schoolFeeDeposits").textContent = "रु " + schoolFeeDeposits.toLocaleString();
@@ -868,34 +916,113 @@
           return;
         }
         const nprDepositAmt = Math.round(amount * rate);
-        const linkId = "tr_" + Date.now();
+        const transferId = Date.now();
+        const linkId = "tr_" + transferId;
         const baseDesc = description || `Send money to Nepal (€${amount} @ ${rate})`;
-
-        // १. ग्रीसको Euro बाट घटाउने
-        transactions.push({
-          id: Date.now(),
-          linkId,
-          date,
-          currency: "Euro",
-          type: "Send money to Nepal",
-          account: "greece bank account",
-          loanId: "",
-          amount,
-          description: baseDesc
-        });
-
-        // २. नेपाल बैंकमा NPR जम्मा गर्ने
-        transactions.push({
-          id: Date.now() + 1,
-          linkId,
-          date,
-          currency: "NPR",
-          type: "Bank deposit",
-          account: "Nepal bank account",
-          loanId: "",
-          amount: nprDepositAmt,
-          description: `${baseDesc} (रु ${nprDepositAmt.toLocaleString()})`
-        });
+        const allocation = getNprAllocation(nprDepositAmt);
+        const linkedTransactions = [
+          {
+            id: transferId,
+            linkId,
+            date,
+            currency: "Euro",
+            type: "Send money to Nepal",
+            account: "greece bank account",
+            loanId: "",
+            amount,
+            description: baseDesc
+          },
+          {
+            id: transferId + 1,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Bank deposit",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: nprDepositAmt,
+            description: `${baseDesc} (रु ${nprDepositAmt.toLocaleString()})`
+          },
+          {
+            id: transferId + 2,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Emergency saving",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.emergency,
+            description: `${baseDesc} - Emergency 15%`
+          },
+          {
+            id: transferId + 3,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Savings",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.savings,
+            description: `${baseDesc} - Savings 10%`
+          },
+          {
+            id: transferId + 4,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Loan repayment",
+            account: "Nepal bank account",
+            loanId: "L004",
+            amount: allocation.loanL004,
+            description: `${baseDesc} - Loan allocation`
+          },
+          {
+            id: transferId + 5,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Loan repayment",
+            account: "Nepal bank account",
+            loanId: "L005",
+            amount: allocation.loanL005,
+            description: `${baseDesc} - Loan allocation`
+          },
+          {
+            id: transferId + 6,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Bank withdrawal",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.schoolFee,
+            description: `${baseDesc} - School fee fund`
+          },
+          {
+            id: transferId + 7,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Household expense",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.household,
+            description: `${baseDesc} - Household 30%`
+          }
+        ];
+        transactions.push(...linkedTransactions.filter(tx => tx.currency === "Euro" || tx.amount > 0));
+        const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
+        if (allocation.schoolFee > 0) {
+          schoolFeeTransactions.push({
+            id: transferId + 8,
+            linkId,
+            date,
+            type: "deposit",
+            amount: allocation.schoolFee,
+            description: `${baseDesc} - School fee 20%`
+          });
+        }
+        localStorage.setItem(SCHOOL_FEE_KEY, JSON.stringify(schoolFeeTransactions));
       } else {
         const currency = currencyEl.value;
         const account = accountTypeEl.value;

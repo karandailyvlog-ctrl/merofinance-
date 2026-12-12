@@ -120,6 +120,10 @@
         <strong id="nEmergency" style="color:#1d4ed8;">रु 0</strong>
       </div>
       <div class="stat-card">
+        <span>बचत (Savings)</span>
+        <strong id="nSavings" style="color:#15803d;">रु 0</strong>
+      </div>
+      <div class="stat-card">
         <span>कुल बैंक जम्मा (Deposit)</span>
         <strong id="nDeposit">रु 0</strong>
       </div>
@@ -152,6 +156,7 @@
       <option value="Household expense">घरायसी खर्च (Household -)</option>
       <option value="other expense">अन्य खर्च (Other expense -)</option>
       <option value="Emergency saving">आपत्कालीन बचत (Emergency saving)</option>
+      <option value="Savings">बचत (Savings)</option>
     </select>
 
     <label for="nAccount">खाता:</label>
@@ -197,7 +202,16 @@
     }
 
     function deleteTx(id) {
-      transactions = transactions.filter(t => t.id !== id);
+      const target = transactions.find(t => t.id === id);
+      if (target && target.linkId) {
+        transactions = transactions.filter(t => t.linkId !== target.linkId);
+        const schoolFeeTransactions = JSON.parse(localStorage.getItem("school_fee_transactions_v1")) || [];
+        localStorage.setItem("school_fee_transactions_v1", JSON.stringify(
+          schoolFeeTransactions.filter(tx => tx.linkId !== target.linkId)
+        ));
+      } else {
+        transactions = transactions.filter(t => t.id !== id);
+      }
       saveAll();
       renderNepal();
     }
@@ -208,6 +222,7 @@
       let depositTotal = 0;
       let expenseTotal = 0;
       let emergencyTotal = 0;
+      let savingsTotal = 0;
 
       const nprTx = transactions.filter(tx => tx.currency === "NPR");
       const itemsWithRunningBal = [];
@@ -231,6 +246,7 @@
         if (tx.type === "Bank deposit") depositTotal += amt;
         if (tx.type === "Household expense" || tx.type === "other expense") expenseTotal += amt;
         if (tx.type === "Emergency saving") emergencyTotal += amt;
+        if (tx.type === "Savings") savingsTotal += amt;
 
         itemsWithRunningBal.push({
           ...tx,
@@ -240,6 +256,7 @@
 
       document.getElementById("nBankBal").textContent = "रु " + bankBal.toLocaleString();
       document.getElementById("nEmergency").textContent = "रु " + emergencyTotal.toLocaleString();
+      document.getElementById("nSavings").textContent = "रु " + savingsTotal.toLocaleString();
       document.getElementById("nDeposit").textContent = "रु " + depositTotal.toLocaleString();
       document.getElementById("nExpense").textContent = "रु " + expenseTotal.toLocaleString();
 
@@ -252,7 +269,8 @@
       for (let i = itemsWithRunningBal.length - 1; i >= 0; i--) {
         const item = itemsWithRunningBal[i];
         const amt = Number(item.amount) || 0;
-        const isPlus = item.type === "Bank deposit" || item.type === "income";
+        const isPlus = item.type === "Bank deposit" || item.type === "income" ||
+          item.type === "Emergency saving" || item.type === "Savings";
 
         const li = document.createElement("li");
         li.className = "history-item";

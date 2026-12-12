@@ -316,7 +316,15 @@
         deleteButton.className = "del-btn";
         deleteButton.textContent = "मेटाउनुहोस्";
         deleteButton.addEventListener("click", () => {
-          transactions = transactions.filter(item => item.id !== tx.id);
+          if (tx.linkId) {
+            transactions = transactions.filter(item => item.linkId !== tx.linkId);
+            const financeTransactions = JSON.parse(localStorage.getItem("my_finance_2026_v1")) || [];
+            localStorage.setItem("my_finance_2026_v1", JSON.stringify(
+              financeTransactions.filter(item => item.linkId !== tx.linkId)
+            ));
+          } else {
+            transactions = transactions.filter(item => item.id !== tx.id);
+          }
           save();
           render();
         });

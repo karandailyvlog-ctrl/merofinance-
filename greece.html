@@ -175,7 +175,16 @@
     }
 
     function deleteTx(id) {
-      transactions = transactions.filter(t => t.id !== id);
+      const target = transactions.find(t => t.id === id);
+      if (target && target.linkId) {
+        transactions = transactions.filter(t => t.linkId !== target.linkId);
+        const schoolFeeTransactions = JSON.parse(localStorage.getItem("school_fee_transactions_v1")) || [];
+        localStorage.setItem("school_fee_transactions_v1", JSON.stringify(
+          schoolFeeTransactions.filter(tx => tx.linkId !== target.linkId)
+        ));
+      } else {
+        transactions = transactions.filter(t => t.id !== id);
+      }
       saveAll();
       populateMonths();
       renderGreece();
