@@ -638,7 +638,7 @@
       const schoolFeeOpening = Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0;
       const dailyWorkRecords = JSON.parse(localStorage.getItem(DAILY_WORK_KEY)) || [];
       const workDays = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.workDays) || (record.workDate ? 1 : 0)), 0);
-      const workEarnings = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.dailyWage ?? record.earnings) || 0), 0);
+      const workEarnings = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.earnings ?? record.dailyWage) || 0), 0);
       const workPaid = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.paymentReceived) || 0), 0);
       const workRemainingEl = document.getElementById("workRemaining");
       if (workRemainingEl) {
