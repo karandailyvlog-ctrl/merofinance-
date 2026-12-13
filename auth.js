@@ -70,18 +70,42 @@
         color:#b91c1c !important; font-weight:700;
       }
       .auth-password-rule { color:#64748b; font-size:12px; margin-top:6px; }
+      .app-topbar {
+        position:relative; display:flex; align-items:center; justify-content:flex-end;
+        min-height:42px; margin:0 0 12px; font-family:system-ui,-apple-system,Arial,sans-serif;
+      }
+      .app-brand {
+        position:absolute; left:50%; transform:translateX(-50%);
+        color:#15803d; font-size:18px; font-weight:800; white-space:nowrap;
+      }
+      .app-developer {
+        color:#64748b; font-size:12px; font-weight:700; white-space:nowrap;
+      }
       .auth-logout {
-        position:fixed; right:12px; bottom:12px; z-index:99998;
-        border:none; border-radius:999px; padding:9px 14px;
-        background:#b91c1c; color:#fff; font-size:12px; font-weight:700;
-        box-shadow:0 4px 14px rgba(185,28,28,.24); cursor:pointer;
+        display:block; margin:24px 0 0 auto;
+        border:none; border-radius:8px; padding:9px 16px;
+        background:#b91c1c; color:#fff; font-size:12px; font-weight:700; cursor:pointer;
+      }
+      @media (max-width:380px) {
+        .app-brand { font-size:15px; }
+        .app-developer { font-size:11px; }
       }
     `;
     document.head.appendChild(style);
   }
 
+  function addAppHeader() {
+    if (document.querySelector(".app-topbar")) return;
+    const header = document.createElement("header");
+    header.className = "app-topbar";
+    header.innerHTML = `
+      <div class="app-brand">MeroFinance</div>
+      <div class="app-developer">Developer by Karan</div>
+    `;
+    document.body.insertBefore(header, document.body.firstChild);
+  }
+
   function showAuth() {
-    addStyles();
     const overlay = document.createElement("div");
     overlay.className = "auth-overlay";
     overlay.innerHTML = `
@@ -208,16 +232,23 @@
       sessionStorage.removeItem(SESSION_KEY);
       location.reload();
     });
-    document.body.appendChild(button);
+    const appendButton = () => {
+      if (!document.querySelector(".auth-logout")) document.body.appendChild(button);
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", appendButton, { once: true });
+    } else {
+      appendButton();
+    }
   }
 
   function unlockPage() {
     document.documentElement.style.overflow = "";
   }
 
-  document.documentElement.style.overflow = "hidden";
+  addStyles();
+  addAppHeader();
   if (isLoggedIn()) {
-    document.documentElement.style.overflow = "";
     addLogoutButton();
   } else {
     showAuth();
