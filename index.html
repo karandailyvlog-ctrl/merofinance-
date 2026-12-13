@@ -282,6 +282,7 @@
     <a href="nepal.html" class="nav-btn">🇳🇵 नेपाल बैंक</a>
     <a href="loans.html" class="nav-btn">📋 ऋण खाता</a>
     <a href="school-fee.html" class="nav-btn">🎓 स्कूल फी खाता</a>
+    <a href="daily-work.html" class="nav-btn">🧑‍🌾 दैनिक काम</a>
   </div>
 
   <!-- १. ग्रीस खाता कार्ड -->
@@ -367,6 +368,26 @@
       </div>
     </div>
     <a href="school-fee.html" class="card-link">स्कूल फी खाता विवरण हेर्नुहोस् →</a>
+  </div>
+
+  <!-- ५. दैनिक काम खाता -->
+  <div class="dash-card">
+    <div class="card-top">
+      <h2 class="card-title">दैनिक काम र मेहनताना (Daily Work)</h2>
+      <span class="badge">WORK</span>
+    </div>
+    <div class="main-metric" id="workRemaining">बाँकी: €0</div>
+    <div class="sub-grid">
+      <div class="sub-item">
+        <span>कुल काम दिन</span>
+        <strong id="workDays">0 दिन</strong>
+      </div>
+      <div class="sub-item">
+        <span>कुल मेहनताना</span>
+        <strong id="workEarnings" style="color:var(--green);">€0</strong>
+      </div>
+    </div>
+    <a href="daily-work.html" class="card-link">दैनिक काम विवरण हेर्नुहोस् →</a>
   </div>
 
   <!-- ५. नयाँ कारोबार थप्ने फारम (Google Form अनुसार) -->
@@ -467,6 +488,7 @@
     const SCHOOL_FEE_KEY = "school_fee_transactions_v1";
     const SCHOOL_FEE_OPENING_KEY = "school_fee_opening_v1";
     const SCHOOL_FEE_SCHOOLS_KEY = "school_fee_schools_v1";
+    const DAILY_WORK_KEY = "daily_work_records_v1";
 
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
     let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
@@ -614,6 +636,16 @@
       let savingsTotal = 0;
       const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
       const schoolFeeOpening = Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0;
+      const dailyWorkRecords = JSON.parse(localStorage.getItem(DAILY_WORK_KEY)) || [];
+      const workDays = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.workDays) || (record.workDate ? 1 : 0)), 0);
+      const workEarnings = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.dailyWage ?? record.earnings) || 0), 0);
+      const workPaid = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.paymentReceived) || 0), 0);
+      const workRemainingEl = document.getElementById("workRemaining");
+      if (workRemainingEl) {
+        workRemainingEl.textContent = "बाँकी: €" + (workEarnings - workPaid).toLocaleString();
+        document.getElementById("workDays").textContent = workDays + " दिन";
+        document.getElementById("workEarnings").textContent = "€" + workEarnings.toLocaleString();
+      }
       let schoolFeeBalance = schoolFeeOpening;
       let schoolFeeDeposits = 0;
       let schoolFeePayments = 0;
@@ -824,7 +856,8 @@
         nepalBankOpening: Number(localStorage.getItem(BANK_OPENING_KEY)) || 0,
         schoolFeeTransactions: JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [],
         schoolFeeOpening: Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0,
-        schoolFeeSchools: JSON.parse(localStorage.getItem(SCHOOL_FEE_SCHOOLS_KEY)) || []
+        schoolFeeSchools: JSON.parse(localStorage.getItem(SCHOOL_FEE_SCHOOLS_KEY)) || [],
+        dailyWorkRecords: JSON.parse(localStorage.getItem(DAILY_WORK_KEY)) || []
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -869,6 +902,9 @@
           if (Array.isArray(parsed.schoolFeeSchools)) {
             localStorage.setItem(SCHOOL_FEE_SCHOOLS_KEY, JSON.stringify(parsed.schoolFeeSchools));
           }
+          if (Array.isArray(parsed.dailyWorkRecords)) {
+            localStorage.setItem(DAILY_WORK_KEY, JSON.stringify(parsed.dailyWorkRecords));
+          }
           renderDashboard();
           alert("ब्याकअप सफलतापूर्वक रिस्टोर भयो।");
         } catch (err) {
@@ -892,6 +928,7 @@
       localStorage.removeItem(SCHOOL_FEE_KEY);
       localStorage.removeItem(SCHOOL_FEE_OPENING_KEY);
       localStorage.removeItem(SCHOOL_FEE_SCHOOLS_KEY);
+      localStorage.removeItem(DAILY_WORK_KEY);
       transactions = [];
       loanAccounts = [];
       renderDashboard();
