@@ -24,6 +24,7 @@
     table { width:100%; border-collapse:collapse; font-size:12px; min-width:720px; }
     th, td { border:1px solid var(--border); padding:8px; text-align:left; }
     th { background:#ecfdf5; }
+    .summary-title { margin:18px 0 8px; font-size:16px; }
     .green { color:var(--green); font-weight:700; }
     .red { color:var(--red); font-weight:700; }
     .del-btn { padding:5px 8px; border:none; border-radius:6px; background:#fee2e2; color:var(--red); font-weight:700; cursor:pointer; }
@@ -145,6 +146,21 @@
         <tbody id="workTable"></tbody>
       </table>
     </div>
+    <h3 class="summary-title">Boss अनुसार कामको सारांश</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Boss name</th>
+            <th>कुल काम दिन</th>
+            <th>पाउनु पर्ने (€)</th>
+            <th>प्राप्त भुक्तानी (€)</th>
+            <th>बाँकी रकम (€)</th>
+          </tr>
+        </thead>
+        <tbody id="bossSummary"></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
@@ -165,6 +181,7 @@
     const workNoteEl = document.getElementById("workNote");
     const monthFilterEl = document.getElementById("monthFilter");
     const workTableEl = document.getElementById("workTable");
+    const bossSummaryEl = document.getElementById("bossSummary");
 
     workDateEl.value = new Date().toISOString().split("T")[0];
     paymentDateEl.value = "";
@@ -212,10 +229,12 @@
       const selected = monthFilterEl.value;
       const visible = records.filter(record => selected === "ALL" || (record.workDate || record.month || "").startsWith(selected));
       workTableEl.innerHTML = "";
+      bossSummaryEl.innerHTML = "";
 
       let totalDays = 0;
       let totalEarnings = 0;
       let totalReceived = 0;
+      const bossTotals = new Map();
 
       visible.forEach(record => {
         const workHours = Number(record.workHours) || Number(record.totalHours) || 0;
@@ -228,6 +247,12 @@
         totalDays += 1;
         totalEarnings += earnings;
         totalReceived += received;
+        const bossName = (record.bossName || "").trim() || "नाम खुलाइएको छैन";
+        const bossTotal = bossTotals.get(bossName) || { days: 0, earnings: 0, received: 0 };
+        bossTotal.days += 1;
+        bossTotal.earnings += earnings;
+        bossTotal.received += received;
+        bossTotals.set(bossName, bossTotal);
 
         const row = document.createElement("tr");
         row.innerHTML = `
@@ -251,6 +276,26 @@
 
       if (visible.length === 0) {
         workTableEl.innerHTML = '<tr><td colspan="14" style="text-align:center;color:#64748b;">दैनिक कामको रेकर्ड भेटिएन।</td></tr>';
+        bossSummaryEl.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">सारांशका लागि कामको रेकर्ड छैन।</td></tr>';
+      } else {
+        bossTotals.forEach((summary, bossName) => {
+          const row = document.createElement("tr");
+          const values = [
+            bossName,
+            `${summary.days} दिन`,
+            `€${summary.earnings.toLocaleString()}`,
+            `€${summary.received.toLocaleString()}`,
+            `€${(summary.earnings - summary.received).toLocaleString()}`
+          ];
+          values.forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            if (index === 2) cell.className = "green";
+            if (index === 4) cell.className = "red";
+            row.appendChild(cell);
+          });
+          bossSummaryEl.appendChild(row);
+        });
       }
 
       document.getElementById("totalDays").textContent = totalDays + " दिन";
