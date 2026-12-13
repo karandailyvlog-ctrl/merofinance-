@@ -54,19 +54,28 @@
       </div>
       <div>
         <label for="workHours">काम घण्टा (Work hour)</label>
-        <input type="number" id="workHours" min="0" step="0.5" placeholder="जस्तै: 8">
+        <select id="workHours">
+          <option value="4.23">4.23 घण्टा</option>
+          <option value="5" selected>5 घण्टा</option>
+          <option value="6.5">6.5 घण्टा</option>
+        </select>
       </div>
       <div>
         <label for="overtimeHours">Overtime घण्टा</label>
-        <input type="number" id="overtimeHours" min="0" step="0.5" value="0">
+        <select id="overtimeHours">
+          <option value="0" selected>0 घण्टा</option>
+          <option value="5">5 घण्टा</option>
+        </select>
       </div>
       <div>
-        <label for="hourlyRate">प्रति घण्टा (Hourly rate €)</label>
-        <input type="number" id="hourlyRate" min="0" step="0.01" placeholder="जस्तै: 7">
-      </div>
-      <div>
-        <label for="dailyWage">दैनिक पाउनु पर्ने (Due €)</label>
-        <input type="number" id="dailyWage" min="0" step="0.01" placeholder="Auto वा manual">
+        <label for="dailyWage">प्रति दिन पाउनु पर्ने (Per day €)</label>
+        <select id="dailyWage">
+          <option value="50">€50</option>
+          <option value="40" selected>€40</option>
+          <option value="35">€35</option>
+          <option value="20">€20</option>
+          <option value="15">€15</option>
+        </select>
       </div>
       <div>
         <label for="paymentReceived">प्राप्त भुक्तानी (€)</label>
@@ -111,7 +120,7 @@
             <th>Boss name</th>
             <th>काम घण्टा</th>
             <th>Overtime</th>
-            <th>Hourly rate (€)</th>
+            <th>प्रति दिन (€)</th>
             <th>पाउनु पर्ने (€)</th>
             <th>प्राप्त भुक्तानी (€)</th>
             <th>बाँकी रकम (€)</th>
@@ -135,7 +144,6 @@
     const bossNameEl = document.getElementById("bossName");
     const workHoursEl = document.getElementById("workHours");
     const overtimeHoursEl = document.getElementById("overtimeHours");
-    const hourlyRateEl = document.getElementById("hourlyRate");
     const dailyWageEl = document.getElementById("dailyWage");
     const paymentReceivedEl = document.getElementById("paymentReceived");
     const paymentDateEl = document.getElementById("paymentDate");
@@ -182,7 +190,6 @@
       visible.forEach(record => {
         const workHours = Number(record.workHours) || Number(record.totalHours) || 0;
         const overtimeHours = Number(record.overtimeHours) || 0;
-        const hourlyRate = Number(record.hourlyRate) || 0;
         const earnings = Number(record.dailyWage ?? record.earnings) || 0;
         const received = Number(record.paymentReceived) || 0;
         const remaining = earnings - received;
@@ -197,7 +204,7 @@
           <td>${escapeText(record.bossName || "-")}</td>
           <td>${workHours}</td>
           <td>${overtimeHours}</td>
-          <td>€${hourlyRate.toLocaleString()}</td>
+          <td>€${earnings.toLocaleString()}</td>
           <td class="green">€${earnings.toLocaleString()}</td>
           <td>€${received.toLocaleString()}</td>
           <td class="red">€${remaining.toLocaleString()}</td>
@@ -223,18 +230,16 @@
       const bossName = bossNameEl.value.trim();
       const workHours = Number(workHoursEl.value) || 0;
       const overtimeHours = Number(overtimeHoursEl.value) || 0;
-      const hourlyRate = Number(hourlyRateEl.value) || 0;
-      const calculatedWage = (workHours + overtimeHours) * hourlyRate;
-      const dailyWage = dailyWageEl.value === "" ? calculatedWage : Number(dailyWageEl.value);
+      const dailyWage = Number(dailyWageEl.value);
       const paymentReceived = Number(paymentReceivedEl.value) || 0;
       const paymentDate = paymentDateEl.value;
       const paymentMethod = paymentMethodEl.value;
       const note = workNoteEl.value.trim();
 
       if (!workDate || !bossName || !Number.isFinite(workHours) || !Number.isFinite(overtimeHours) ||
-          !Number.isFinite(hourlyRate) || !Number.isFinite(dailyWage) || !Number.isFinite(paymentReceived) ||
-          workHours < 0 || overtimeHours < 0 || hourlyRate < 0 || dailyWage < 0 || paymentReceived < 0) {
-        alert("कृपया कामको मिति, मालिकको नाम र सही घण्टा/रकमहरू राख्नुहोस्।");
+          !Number.isFinite(dailyWage) || !Number.isFinite(paymentReceived) ||
+          workHours < 0 || overtimeHours < 0 || dailyWage < 0 || paymentReceived < 0) {
+        alert("कृपया कामको मिति, मालिकको नाम र सही घण्टा/रकम छान्नुहोस्।");
         return;
       }
 
@@ -250,7 +255,6 @@
         bossName,
         workHours,
         overtimeHours,
-        hourlyRate,
         dailyWage,
         paymentReceived,
         paymentDate,
@@ -279,10 +283,9 @@
       render();
 
       bossNameEl.value = "";
-      workHoursEl.value = "";
+      workHoursEl.value = "5";
       overtimeHoursEl.value = "0";
-      hourlyRateEl.value = "";
-      dailyWageEl.value = "";
+      dailyWageEl.value = "40";
       paymentReceivedEl.value = "0";
       paymentDateEl.value = "";
       paymentMethodEl.value = "Cash";
