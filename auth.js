@@ -65,11 +65,20 @@
         margin-top:10px; background:transparent; color:#1d4ed8;
         border:1px solid #bfdbfe;
       }
+      .auth-card .auth-secondary {
+        margin-top:10px; background:#fff; color:#1d4ed8;
+        border:1px solid #bfdbfe;
+      }
       .auth-error {
         min-height:18px; margin-top:10px !important;
         color:#b91c1c !important; font-weight:700;
       }
+      .auth-success {
+        min-height:18px; margin-top:10px !important;
+        color:#15803d !important; font-weight:700;
+      }
       .auth-password-rule { color:#64748b; font-size:12px; margin-top:6px; }
+      .auth-hint-note { color:#64748b; font-size:12px; margin-top:6px !important; }
       .app-topbar {
         position:relative; display:flex; align-items:center; justify-content:flex-end;
         gap:8px; min-height:42px; margin:0 0 12px; font-family:system-ui,-apple-system,Arial,sans-serif;
@@ -87,6 +96,12 @@
         white-space:nowrap; cursor:pointer;
       }
       .app-install[hidden] { display:none; }
+      .app-account {
+        border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px;
+        background:#f0fdf4; color:#15803d; font-size:12px; font-weight:700;
+        white-space:nowrap; cursor:pointer;
+      }
+      .app-account[hidden] { display:none; }
       .auth-logout {
         display:block; margin:24px 0 0 auto;
         border:none; border-radius:8px; padding:9px 16px;
@@ -108,9 +123,11 @@
     header.innerHTML = `
       <div class="app-brand">MeroFinance</div>
       <div class="app-developer">Developer by Karan</div>
+      <button type="button" class="app-account" hidden>Account</button>
       <button type="button" class="app-install" hidden>Install app</button>
     `;
     document.body.insertBefore(header, document.body.firstChild);
+    header.querySelector(".app-account").addEventListener("click", showAccountSettings);
   }
 
   function showAuth() {
@@ -129,8 +146,15 @@
         <div class="auth-password-rule" id="authPasswordRule">
           कम्तीमा 10 अक्षर, number र @ # $ ! % ^ & * मध्ये symbol हुनुपर्छ।
         </div>
+        <div id="authHintWrap">
+          <label for="authPasswordHint">Password hint (optional)</label>
+          <input id="authPasswordHint" type="text" maxlength="120" autocomplete="off"
+            placeholder="जस्तै: मेरो पहिलो स्कूलको नाम">
+          <p class="auth-hint-note">Password वा गोप्य जानकारी hint मा नराख्नुहोस्।</p>
+        </div>
         <p class="auth-error" id="authError"></p>
         <button type="button" id="authSubmit">Login</button>
+        <button type="button" class="auth-secondary" id="showPasswordHint">Hint हेर्नुहोस्</button>
         <button type="button" class="auth-switch" id="authSwitch">Create Account</button>
       </div>
     `;
@@ -146,6 +170,9 @@
     const submit = overlay.querySelector("#authSubmit");
     const switchButton = overlay.querySelector("#authSwitch");
     const passwordRule = overlay.querySelector("#authPasswordRule");
+    const hintWrap = overlay.querySelector("#authHintWrap");
+    const passwordHint = overlay.querySelector("#authPasswordHint");
+    const showHintButton = overlay.querySelector("#showPasswordHint");
 
     function renderMode() {
       title.textContent = createMode ? "Create Account" : "Login";
@@ -157,6 +184,8 @@
       switchButton.style.display =
         !createMode && getAccount() ? "none" : "block";
       passwordRule.style.display = createMode ? "block" : "none";
+      hintWrap.style.display = createMode ? "block" : "none";
+      showHintButton.style.display = createMode ? "none" : "block";
       password.autocomplete = createMode ? "new-password" : "current-password";
       error.textContent = "";
     }
@@ -194,6 +223,7 @@
         const accountRecord = {
           username: enteredUsername,
           passwordHash: await sha256(enteredPassword),
+          passwordHint: passwordHint.value.trim(),
           createdAt: new Date().toISOString()
         };
         localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accountRecord));
@@ -224,13 +254,99 @@
       addLogoutButton();
     });
 
+    showHintButton.addEventListener("click", () => {
+      const savedAccount = getAccount();
+      if (!savedAccount || savedAccount.username !== username.value.trim()) {
+        error.textContent = "पहिले सही username लेख्नुहोस्।";
+        return;
+      }
+      error.textContent = savedAccount.passwordHint
+        ? `तपाईंको password hint: ${savedAccount.passwordHint}`
+        : "यो account मा password hint राखिएको छैन।";
+    });
+
     password.addEventListener("keydown", event => {
       if (event.key === "Enter") submit.click();
     });
   }
 
+  function showAccountSettings() {
+    if (document.querySelector(".account-settings-overlay")) return;
+    const overlay = document.createElement("div");
+    overlay.className = "auth-overlay account-settings-overlay";
+    overlay.innerHTML = `
+      <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="accountSettingsTitle">
+        <h2 id="accountSettingsTitle">Account सुरक्षा</h2>
+        <p>Password परिवर्तन वा hint अपडेट गर्न हालको password पुष्टि गर्नुहोस्।</p>
+        <label for="currentPassword">हालको password</label>
+        <input id="currentPassword" type="password" autocomplete="current-password">
+        <label for="newPassword">नयाँ password (नबदल्ने भए खाली छोड्नुहोस्)</label>
+        <input id="newPassword" type="password" autocomplete="new-password">
+        <label for="confirmNewPassword">नयाँ password फेरि लेख्नुहोस्</label>
+        <input id="confirmNewPassword" type="password" autocomplete="new-password">
+        <div class="auth-password-rule">
+          नयाँ password कम्तीमा 10 अक्षर, letter, number र @ # $ ! % ^ & * मध्ये symbol सहित हुनुपर्छ।
+        </div>
+        <label for="updatedPasswordHint">Password hint (optional)</label>
+        <input id="updatedPasswordHint" type="text" maxlength="120" autocomplete="off">
+        <p class="auth-hint-note">Hint सम्झनाका लागि मात्र हो; यसबाट password reset हुँदैन। Password वा गोप्य जानकारी hint मा नराख्नुहोस्।</p>
+        <p class="auth-error" id="settingsError"></p>
+        <p class="auth-success" id="settingsSuccess"></p>
+        <button type="button" id="saveAccountSettings">Save changes</button>
+        <button type="button" class="auth-secondary" id="closeAccountSettings">Close</button>
+      </section>
+    `;
+    document.body.appendChild(overlay);
+
+    const account = getAccount();
+    const currentPassword = overlay.querySelector("#currentPassword");
+    const newPassword = overlay.querySelector("#newPassword");
+    const confirmNewPassword = overlay.querySelector("#confirmNewPassword");
+    const passwordHint = overlay.querySelector("#updatedPasswordHint");
+    const error = overlay.querySelector("#settingsError");
+    const success = overlay.querySelector("#settingsSuccess");
+    passwordHint.value = account?.passwordHint || "";
+
+    overlay.querySelector("#closeAccountSettings").addEventListener("click", () => overlay.remove());
+    overlay.querySelector("#saveAccountSettings").addEventListener("click", async () => {
+      error.textContent = "";
+      success.textContent = "";
+      const savedAccount = getAccount();
+      if (!savedAccount || savedAccount.passwordHash !== await sha256(currentPassword.value)) {
+        error.textContent = "हालको password मिलेन।";
+        return;
+      }
+
+      const hasNewPassword = newPassword.value.length > 0 || confirmNewPassword.value.length > 0;
+      if (hasNewPassword) {
+        if (newPassword.value !== confirmNewPassword.value) {
+          error.textContent = "नयाँ password दुवै ठाउँमा एउटै लेख्नुहोस्।";
+          return;
+        }
+        if (!validPassword(newPassword.value)) {
+          error.textContent = "नयाँ password 10 अक्षर, letter, number र symbol सहित हुनुपर्छ।";
+          return;
+        }
+        if (await sha256(newPassword.value) === savedAccount.passwordHash) {
+          error.textContent = "नयाँ password हालको password भन्दा फरक हुनुपर्छ।";
+          return;
+        }
+      }
+
+      savedAccount.passwordHint = passwordHint.value.trim();
+      if (hasNewPassword) savedAccount.passwordHash = await sha256(newPassword.value);
+      localStorage.setItem(ACCOUNT_KEY, JSON.stringify(savedAccount));
+      currentPassword.value = "";
+      newPassword.value = "";
+      confirmNewPassword.value = "";
+      success.textContent = "Account सुरक्षा विवरण अपडेट भयो।";
+    });
+  }
+
   function addLogoutButton() {
     if (document.querySelector(".auth-logout")) return;
+    const accountButton = document.querySelector(".app-account");
+    if (accountButton) accountButton.hidden = false;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "auth-logout";
