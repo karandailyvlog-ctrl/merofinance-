@@ -39,7 +39,7 @@ self.addEventListener("fetch", event => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then(async response => {
           if (response.ok) {
             const cache = await caches.open(CACHE_NAME);
@@ -56,6 +56,18 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request))
+    fetch(request, { cache: "no-cache" })
+      .then(async response => {
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        throw new Error(`Network request failed and no cached copy exists: ${request.url}`);
+      })
   );
 });
