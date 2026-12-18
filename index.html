@@ -529,12 +529,12 @@
       const allocation = getNprAllocation(nprAmt);
       nprPreviewNoteEl.textContent =
         `नेपालमा आउने कुल रकम: रु ${nprAmt.toLocaleString()}\n` +
-        `आपत्कालीन बचत १५%: रु ${allocation.emergency.toLocaleString()}\n` +
-        `बैंकमा बचत १०%: रु ${allocation.savings.toLocaleString()}\n` +
-        `ऋण २५% (L004/L005 बराबर): रु ${allocation.loanTotal.toLocaleString()} ` +
+        `आपत्कालीन बचत 20%: रु ${allocation.emergency.toLocaleString()}\n` +
+        `बैंकमा बचत 20%: रु ${allocation.savings.toLocaleString()}\n` +
+        `ऋण 40% (L004/L005 बराबर): रु ${allocation.loanTotal.toLocaleString()} ` +
           `(L004 रु ${allocation.loanL004.toLocaleString()}, L005 रु ${allocation.loanL005.toLocaleString()})\n` +
-        `स्कूल फी खाता २०%: रु ${allocation.schoolFee.toLocaleString()}\n` +
-        `घरखर्च ३०%: रु ${allocation.household.toLocaleString()}`;
+        `स्कूल फी खाता 5%: रु ${allocation.schoolFee.toLocaleString()}\n` +
+        `घरखर्च 15%: रु ${allocation.household.toLocaleString()}`;
     }
 
     function getNprAllocation(nprAmount) {
