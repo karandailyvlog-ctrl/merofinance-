@@ -72,7 +72,7 @@
       .auth-password-rule { color:#64748b; font-size:12px; margin-top:6px; }
       .app-topbar {
         position:relative; display:flex; align-items:center; justify-content:flex-end;
-        min-height:42px; margin:0 0 12px; font-family:system-ui,-apple-system,Arial,sans-serif;
+        gap:8px; min-height:42px; margin:0 0 12px; font-family:system-ui,-apple-system,Arial,sans-serif;
       }
       .app-brand {
         position:absolute; left:50%; transform:translateX(-50%);
@@ -81,14 +81,21 @@
       .app-developer {
         color:#64748b; font-size:12px; font-weight:700; white-space:nowrap;
       }
+      .app-install {
+        border:0; border-radius:8px; padding:8px 10px;
+        background:#15803d; color:#fff; font-size:12px; font-weight:700;
+        white-space:nowrap; cursor:pointer;
+      }
+      .app-install[hidden] { display:none; }
       .auth-logout {
         display:block; margin:24px 0 0 auto;
         border:none; border-radius:8px; padding:9px 16px;
         background:#b91c1c; color:#fff; font-size:12px; font-weight:700; cursor:pointer;
       }
       @media (max-width:380px) {
-        .app-brand { font-size:15px; }
+        .app-brand { position:static; margin-right:auto; font-size:15px; transform:none; }
         .app-developer { font-size:11px; }
+        .app-install { padding:7px 8px; }
       }
     `;
     document.head.appendChild(style);
@@ -101,6 +108,7 @@
     header.innerHTML = `
       <div class="app-brand">MeroFinance</div>
       <div class="app-developer">Developer by Karan</div>
+      <button type="button" class="app-install" hidden>Install app</button>
     `;
     document.body.insertBefore(header, document.body.firstChild);
   }
@@ -252,5 +260,31 @@
     addLogoutButton();
   } else {
     showAuth();
+  }
+
+  let installPrompt;
+  const installButton = document.querySelector(".app-install");
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(error => console.error("Service worker registration failed:", error));
+    }, { once: true });
   }
 })();
