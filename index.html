@@ -331,7 +331,7 @@
 
   <!-- पेज लिङ्कहरू -->
   <div class="nav-grid">
-    <a href="greece.html" class="nav-btn">🇬🇷 ग्रीस खाता</a>
+    <a href="greece.html" class="nav-btn" id="foreignNavLink">🇬🇷 ग्रीस खाता</a>
     <a href="nepal.html" class="nav-btn">🇳🇵 नेपाल बैंक</a>
     <a href="loans.html" class="nav-btn">📋 ऋण खाता</a>
     <a href="school-fee.html" class="nav-btn">🎓 स्कूल फी खाता</a>
@@ -592,30 +592,30 @@
 
     const COUNTRY_CONFIG = {
       // युरोपियन देशहरू (Europe)
-      "Greece":      { region: "Europe", label: "ग्रीस खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Romania":     { region: "Europe", label: "रोमानिया खाता",     currency: "RON",  code: "RON", symbol: "lei ",   defaultRate: 32.8 },
-      "Bulgaria":    { region: "Europe", label: "बुल्गेरिया खाता",   currency: "BGN",  code: "BGN", symbol: "лв ",    defaultRate: 83.6 },
-      "Poland":      { region: "Europe", label: "पोल्यान्ड खाता",     currency: "PLN",  code: "PLN", symbol: "zł ",    defaultRate: 38.2 },
-      "Germany":     { region: "Europe", label: "जर्मनी खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Italy":       { region: "Europe", label: "इटाली खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "France":      { region: "Europe", label: "फ्रान्स खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Spain":       { region: "Europe", label: "स्पेन खाता",         currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Portugal":    { region: "Europe", label: "पोर्चुगल खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Austria":     { region: "Europe", label: "अस्ट्रिया खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Belgium":     { region: "Europe", label: "बेल्जियम खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Netherlands": { region: "Europe", label: "नेदरल्यान्ड्स खाता", currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Croatia":     { region: "Europe", label: "क्रोएसिया खाता",    currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Greece":      { region: "Europe", flag: "🇬🇷", label: "ग्रीस खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Romania":     { region: "Europe", flag: "🇷🇴", label: "रोमानिया खाता",     currency: "RON",  code: "RON", symbol: "lei ",   defaultRate: 32.8 },
+      "Bulgaria":    { region: "Europe", flag: "🇧🇬", label: "बुल्गेरिया खाता",   currency: "BGN",  code: "BGN", symbol: "лв ",    defaultRate: 83.6 },
+      "Poland":      { region: "Europe", flag: "🇵🇱", label: "पोल्यान्ड खाता",     currency: "PLN",  code: "PLN", symbol: "zł ",    defaultRate: 38.2 },
+      "Germany":     { region: "Europe", flag: "🇩🇪", label: "जर्मनी खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Italy":       { region: "Europe", flag: "🇮🇹", label: "इटाली खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "France":      { region: "Europe", flag: "🇫🇷", label: "फ्रान्स खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Spain":       { region: "Europe", flag: "🇪🇸", label: "स्पेन खाता",         currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Portugal":    { region: "Europe", flag: "🇵🇹", label: "पोर्चुगल खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Austria":     { region: "Europe", flag: "🇦🇹", label: "अस्ट्रिया खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Belgium":     { region: "Europe", flag: "🇧🇪", label: "बेल्जियम खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Netherlands": { region: "Europe", flag: "🇳🇱", label: "नेदरल्यान्ड्स खाता", currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Croatia":     { region: "Europe", flag: "🇭🇷", label: "क्रोएसिया खाता",    currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
 
       // खाडी मुलुकहरू (Gulf / GCC)
-      "Qatar":        { region: "Gulf", label: "कतार खाता",        currency: "QAR", code: "QAR", symbol: "QR ",  defaultRate: 41.2 },
-      "Saudi Arabia": { region: "Gulf", label: "साउदी अरब खाता",   currency: "SAR", code: "SAR", symbol: "SR ",  defaultRate: 40.0 },
-      "UAE":          { region: "Gulf", label: "दुबई / UAE खाता",  currency: "AED", code: "AED", symbol: "AED ", defaultRate: 40.9 },
-      "Kuwait":       { region: "Gulf", label: "कुवेत खाता",       currency: "KWD", code: "KWD", symbol: "KD ",  defaultRate: 485.0 },
-      "Bahrain":      { region: "Gulf", label: "बहराइन खाता",      currency: "BHD", code: "BHD", symbol: "BD ",  defaultRate: 396.0 },
-      "Oman":         { region: "Gulf", label: "ओमान खाता",        currency: "OMR", code: "OMR", symbol: "OMR ", defaultRate: 386.0 },
+      "Qatar":        { region: "Gulf", flag: "🇶🇦", label: "कतार खाता",        currency: "QAR", code: "QAR", symbol: "QR ",  defaultRate: 41.2 },
+      "Saudi Arabia": { region: "Gulf", flag: "🇸🇦", label: "साउदी अरब खाता",   currency: "SAR", code: "SAR", symbol: "SR ",  defaultRate: 40.0 },
+      "UAE":          { region: "Gulf", flag: "🇦🇪", label: "दुबई / UAE खाता",  currency: "AED", code: "AED", symbol: "AED ", defaultRate: 40.9 },
+      "Kuwait":       { region: "Gulf", flag: "🇰🇼", label: "कुवेत खाता",       currency: "KWD", code: "KWD", symbol: "KD ",  defaultRate: 485.0 },
+      "Bahrain":      { region: "Gulf", flag: "🇧🇭", label: "बहराइन खाता",      currency: "BHD", code: "BHD", symbol: "BD ",  defaultRate: 396.0 },
+      "Oman":         { region: "Gulf", flag: "🇴🇲", label: "ओमान खाता",        currency: "OMR", code: "OMR", symbol: "OMR ", defaultRate: 386.0 },
 
       // दक्षिणपूर्व एसिया (Southeast Asia)
-      "Malaysia": { region: "SEA", label: "मलेसिया खाता", currency: "MYR", code: "MYR", symbol: "RM ", defaultRate: 33.4 }
+      "Malaysia": { region: "SEA", flag: "🇲🇾", label: "मलेसिया खाता", currency: "MYR", code: "MYR", symbol: "RM ", defaultRate: 33.4 }
     };
 
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
@@ -646,6 +646,7 @@
     const foreignCardTitleEl = document.getElementById("foreignCardTitle");
     const foreignCurrencyBadgeEl = document.getElementById("foreignCurrencyBadge");
     const foreignCardLinkEl = document.getElementById("foreignCardLink");
+    const foreignNavLinkEl = document.getElementById("foreignNavLink");
     const greeceNprEquivalentEl = document.getElementById("greeceNprEquivalent");
     const editRateBtn = document.getElementById("editRateBtn");
 
@@ -685,10 +686,15 @@
     function syncActiveCountryUI() {
       const country = getActiveCountry();
       const cfg = COUNTRY_CONFIG[country];
+      const detailUrl = `greece.html?country=${encodeURIComponent(country)}`;
+
       activeCountrySelectEl.value = country;
       foreignCardTitleEl.textContent = `${cfg.label} (${cfg.code} ${cfg.symbol.trim()})`;
       foreignCurrencyBadgeEl.textContent = cfg.code;
+      foreignCardLinkEl.href = detailUrl;
       foreignCardLinkEl.textContent = `${cfg.label.replace(" खाता", "")} विस्तृत विवरण हेर्नुहोस् →`;
+      foreignNavLinkEl.href = detailUrl;
+      foreignNavLinkEl.textContent = `${cfg.flag} ${cfg.label}`;
 
       const rate = getRateForCountry(country);
       exchangeRateEl.value = String(rate);
