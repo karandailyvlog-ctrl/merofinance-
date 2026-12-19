@@ -115,8 +115,36 @@
     .main-metric {
       font-size: 24px;
       font-weight: 800;
-      margin: 4px 0 10px 0;
+      margin: 4px 0 6px 0;
     }
+
+    /* ग्रीस ब्यालेन्सको ठ्याक्कै तल NPR समतुल्य बक्स */
+    .eur-npr-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 700;
+    }
+    .rate-edit-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .sub-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -297,6 +325,10 @@
       <span class="badge">EURO</span>
     </div>
     <div class="main-metric" id="greeceBalance">€0</div>
+    <div class="eur-npr-box">
+      <span id="greeceNprEquivalent">≈ रु 0 (दर: 163.66)</span>
+      <button type="button" class="rate-edit-btn" id="editRateBtn">दर बदल्नुहोस्</button>
+    </div>
     <div class="sub-grid">
       <div class="sub-item">
         <span>कुल आम्दानी (Income)</span>
@@ -495,6 +527,7 @@
     const SCHOOL_FEE_SCHOOLS_KEY = "school_fee_schools_v1";
     const DAILY_WORK_KEY = "daily_work_records_v1";
     const DAILY_WORK_PAYMENTS_KEY = "daily_work_payments_v1";
+    const GREECE_RATE_KEY = "my_finance_eur_npr_rate_v1";
 
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
     let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
@@ -519,8 +552,33 @@
     const restoreFileInput = document.getElementById("restoreFileInput");
     const resetAllBtn = document.getElementById("resetAllBtn");
     const recentTxListEl = document.getElementById("recentTxList");
+    const greeceNprEquivalentEl = document.getElementById("greeceNprEquivalent");
+    const editRateBtn = document.getElementById("editRateBtn");
 
+    function getGreeceRate() {
+      const saved = Number(localStorage.getItem(GREECE_RATE_KEY));
+      if (saved > 0) return saved;
+      const formRate = Number(exchangeRateEl.value);
+      return formRate > 0 ? formRate : 163.66;
+    }
+
+    exchangeRateEl.value = String(getGreeceRate());
     txDateEl.value = new Date().toISOString().split("T")[0];
+
+    editRateBtn.addEventListener("click", function () {
+      const currentRate = getGreeceRate();
+      const input = prompt("आजको 1 Euro = कति NPR राख्ने?", String(currentRate));
+      if (input === null) return;
+      const parsed = Number(input);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        alert("कृपया सही दर (जस्तै: 165.50) राख्नुहोस्।");
+        return;
+      }
+      localStorage.setItem(GREECE_RATE_KEY, String(parsed));
+      exchangeRateEl.value = String(parsed);
+      updateNprPreview();
+      renderDashboard();
+    });
 
     function updateNprPreview() {
       const eurAmt = Number(amountEl.value) || 0;
@@ -589,7 +647,14 @@
 
     txTypeEl.addEventListener("change", syncFormByType);
     amountEl.addEventListener("input", updateNprPreview);
-    exchangeRateEl.addEventListener("input", updateNprPreview);
+    exchangeRateEl.addEventListener("input", function () {
+      const rate = Number(exchangeRateEl.value);
+      if (rate > 0) {
+        localStorage.setItem(GREECE_RATE_KEY, String(rate));
+      }
+      updateNprPreview();
+      renderDashboard();
+    });
     syncFormByType();
 
     currencyEl.addEventListener("change", function () {
@@ -795,8 +860,12 @@
       });
 
       const dueLoan = Math.max(0, totalPrincipal - totalPaid);
+      const greeceBalance = gIncome - gExpense;
+      const greeceRate = getGreeceRate();
+      const greeceInNpr = Math.round(greeceBalance * greeceRate);
 
-      document.getElementById("greeceBalance").textContent = "€" + (gIncome - gExpense).toLocaleString();
+      document.getElementById("greeceBalance").textContent = "€" + greeceBalance.toLocaleString();
+      greeceNprEquivalentEl.textContent = `≈ रु ${greeceInNpr.toLocaleString()} (दर: ${greeceRate})`;
       document.getElementById("greeceIncome").textContent = "€" + gIncome.toLocaleString();
       document.getElementById("greeceExpense").textContent = "€" + gExpense.toLocaleString();
 
@@ -866,7 +935,8 @@
         schoolFeeOpening: Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0,
         schoolFeeSchools: JSON.parse(localStorage.getItem(SCHOOL_FEE_SCHOOLS_KEY)) || [],
         dailyWorkRecords: JSON.parse(localStorage.getItem(DAILY_WORK_KEY)) || [],
-        dailyWorkPayments: JSON.parse(localStorage.getItem(DAILY_WORK_PAYMENTS_KEY)) || []
+        dailyWorkPayments: JSON.parse(localStorage.getItem(DAILY_WORK_PAYMENTS_KEY)) || [],
+        greeceEurNprRate: getGreeceRate()
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -917,6 +987,10 @@
           if (Array.isArray(parsed.dailyWorkPayments)) {
             localStorage.setItem(DAILY_WORK_PAYMENTS_KEY, JSON.stringify(parsed.dailyWorkPayments));
           }
+          if (parsed.greeceEurNprRate !== undefined && Number(parsed.greeceEurNprRate) > 0) {
+            localStorage.setItem(GREECE_RATE_KEY, String(Number(parsed.greeceEurNprRate)));
+            exchangeRateEl.value = String(Number(parsed.greeceEurNprRate));
+          }
           renderDashboard();
           alert("ब्याकअप सफलतापूर्वक रिस्टोर भयो।");
         } catch (err) {
@@ -942,8 +1016,10 @@
       localStorage.removeItem(SCHOOL_FEE_SCHOOLS_KEY);
       localStorage.removeItem(DAILY_WORK_KEY);
       localStorage.removeItem(DAILY_WORK_PAYMENTS_KEY);
+      localStorage.removeItem(GREECE_RATE_KEY);
       transactions = [];
       loanAccounts = [];
+      exchangeRateEl.value = "163.66";
       renderDashboard();
       alert("सबै डेटा रिसेट भयो।");
     });
