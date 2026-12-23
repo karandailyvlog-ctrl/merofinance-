@@ -34,59 +34,20 @@
       color: var(--text);
     }
 
-    /* एक्टिभेसन / लगइन गेट */
-    #authGate {
-      max-width: 420px;
-      margin: 24px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    .header {
+      margin-bottom: 16px;
     }
-    #authGate h2 { margin: 0 0 6px 0; font-size: 20px; }
-    #authGate p { margin: 0 0 14px 0; font-size: 13px; color: var(--muted); }
-    .auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
-    .auth-tab {
-      padding: 8px 6px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
     }
-    .auth-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
-    .auth-msg { margin-top: 10px; font-size: 13px; font-weight: 700; min-height: 18px; }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-    }
-    .user-pill { font-size: 12px; font-weight: 700; color: var(--green); }
-    .btn-logout {
-      padding: 6px 10px;
-      border: none;
-      border-radius: 8px;
-      background: #fee2e2;
-      color: var(--red);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+    .header p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    .header { margin-bottom: 16px; }
-    .header h1 { margin: 0; font-size: 22px; }
-    .header p { margin: 4px 0 0 0; font-size: 13px; color: var(--muted); }
-
+    /* नेभिगेसन ट्याबहरू */
     .nav-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -107,6 +68,7 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
 
+    /* सारांश कार्डहरू */
     .dash-card {
       background: var(--card);
       border-radius: 14px;
@@ -136,8 +98,17 @@
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
-    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .card-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .card-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .country-select {
       padding: 5px 8px;
       font-size: 12px;
@@ -161,8 +132,13 @@
     .badge.blue { background: var(--blue-bg); color: var(--blue); }
     .badge.orange { background: var(--orange-bg); color: var(--orange); }
 
-    .main-metric { font-size: 24px; font-weight: 800; margin: 4px 0 6px 0; }
+    .main-metric {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 4px 0 6px 0;
+    }
 
+    /* विदेशी ब्यालेन्सको ठ्याक्कै तल NPR समतुल्य बक्स */
     .eur-npr-box {
       display: flex;
       justify-content: space-between;
@@ -198,11 +174,30 @@
       border-radius: 10px;
       font-size: 13px;
     }
-    .sub-item span { display: block; color: var(--muted); font-size: 11px; }
-    .sub-item strong { font-size: 14px; }
-    .interest-line { margin-top: 8px; font-size: 12px; color: #0369a1; font-weight: 700; }
-    .card-link { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--blue); }
+    .sub-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .sub-item strong {
+      font-size: 14px;
+    }
+    .interest-line {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #0369a1;
+      font-weight: 700;
+    }
+    .card-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--blue);
+    }
 
+    /* फारम बक्स */
     .form-card {
       background: var(--card);
       border-radius: 14px;
@@ -210,8 +205,17 @@
       margin-bottom: 14px;
       border: 1px solid var(--border);
     }
-    .form-card h2 { margin: 0 0 12px 0; font-size: 17px; }
-    .card-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .form-card h2 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+    }
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
     .btn-export {
       padding: 7px 12px;
       font-size: 12px;
@@ -223,9 +227,24 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    label { display: block; margin-top: 10px; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: #334155; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
     input, select {
       width: 100%;
       padding: 10px;
@@ -234,7 +253,13 @@
       font-size: 14px;
       background: #fff;
     }
-    .helper-note { margin-top: 6px; font-size: 12px; color: var(--blue); font-weight: 700; white-space: pre-line; }
+    .helper-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 700;
+      white-space: pre-line;
+    }
     .btn-primary {
       width: 100%;
       margin-top: 16px;
@@ -247,17 +272,42 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-sec { padding: 10px 8px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn-sec {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
     .btn-backup { background: #e0f2fe; color: #0369a1; }
     .btn-restore { background: #dcfce7; color: #15803d; }
     .btn-reset { background: #fee2e2; color: #b91c1c; }
     .hidden { display: none; }
 
-    .tx-list { list-style: none; padding: 0; margin: 0; }
-    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    /* पछिल्ला कारोबार */
+    .tx-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
     .tx-item:last-child { border-bottom: none; }
-    .tx-meta { font-size: 12px; color: var(--muted); }
-    .tx-right { text-align: right; }
+    .tx-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tx-right {
+      text-align: right;
+    }
     .del-btn {
       margin-top: 4px;
       padding: 4px 8px;
@@ -272,402 +322,276 @@
   </style>
 </head>
 <body>
-  <!-- १. एक्टिभेसन / लगइन / पासवर्ड रिसेट गेट -->
-  <div id="authGate">
-    <h2>मेरो फाइनान्स (Mero Finance)</h2>
-    <p>सुरु गर्न तपाईंको एक्टिभेसन कोड प्रयोग गर्नुहोस् वा लगइन गर्नुहोस्।</p>
+  <script src="auth.js"></script>
 
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab active" data-mode="activate">एक्टिभ / रिसेट</button>
-      <button type="button" class="auth-tab" data-mode="login">लगइन</button>
-      <button type="button" class="auth-tab" data-mode="request">कोड माग्नुहोस्</button>
-    </div>
-
-    <div id="panelActivate">
-      <label for="actName">नाम (Name)</label>
-      <input type="text" id="actName" placeholder="जस्तै: राम बहादुर">
-      <label for="actPhone">मोबाइल नम्बर</label>
-      <input type="tel" id="actPhone" placeholder="जस्तै: 9841000001">
-      <label for="actCode">एक्टिभेसन / रिसेट कोड</label>
-      <input type="text" id="actCode" placeholder="जस्तै: MFL-XXXX-XXXX">
-      <label for="actPass">नयाँ पासवर्ड सेट गर्नुहोस्</label>
-      <input type="password" id="actPass" placeholder="कम्तीमा ६ अक्षर">
-      <button type="button" class="btn-primary" id="btnActivateSubmit">कोड प्रमाणित गरी खाता खोल्नुहोस्</button>
-    </div>
-
-    <div id="panelLogin" class="hidden">
-      <label for="loginPhone">मोबाइल नम्बर</label>
-      <input type="tel" id="loginPhone" placeholder="मोबाइल नम्बर">
-      <label for="loginPass">पासवर्ड</label>
-      <input type="password" id="loginPass" placeholder="पासवर्ड">
-      <button type="button" class="btn-primary" id="btnLoginSubmit">लगइन गर्नुहोस्</button>
-    </div>
-
-    <div id="panelRequest" class="hidden">
-      <label for="reqPhone">दर्ता भएको मोबाइल नम्बर</label>
-      <input type="tel" id="reqPhone" placeholder="मोबाइल नम्बर">
-      <button type="button" class="btn-primary" id="btnRequestSubmit">पासवर्ड रिसेट अनुरोध पठाउनुहोस्</button>
-    </div>
-
-    <div id="authMsg" class="auth-msg"></div>
+  <div class="header">
+    <h1>मेरो फाइनान्स एप्स</h1>
+    <p>युरोप, खाडी, मलेसिया र नेपाल (NPR) को सम्पूर्ण हिसाब</p>
   </div>
 
-  <!-- २. मुख्य ड्यासबोर्ड (लगइन पछि मात्र खुल्ने) -->
-  <div id="appShell" class="hidden">
-    <div class="top-bar">
-      <div class="user-pill" id="userSessionInfo">प्रयोगकर्ता: -</div>
-      <button type="button" class="btn-logout" id="btnLogout">लगआउट</button>
+  <!-- पेज लिङ्कहरू -->
+  <div class="nav-grid">
+    <a href="greece.html" class="nav-btn" id="foreignNavLink">🇬🇷 ग्रीस खाता</a>
+    <a href="nepal.html" class="nav-btn">🇳🇵 नेपाल बैंक</a>
+    <a href="loans.html" class="nav-btn">📋 ऋण खाता</a>
+    <a href="school-fee.html" class="nav-btn">🎓 स्कूल फी खाता</a>
+    <a href="daily-work.html" class="nav-btn">🧑‍🌾 दैनिक काम</a>
+  </div>
+
+  <!-- १. विदेशी / ग्रीस खाता कार्ड (देश ड्रप-डाउन सहित) -->
+  <div class="dash-card">
+    <div class="card-top">
+      <h2 class="card-title" id="foreignCardTitle">ग्रीस खाता (EUR €)</h2>
+      <div class="card-controls">
+        <select id="activeCountrySelect" class="country-select" aria-label="देश छान्नुहोस्">
+          <optgroup label="युरोपियन देशहरू (Europe)">
+            <option value="Greece">🇬🇷 ग्रीस (EUR)</option>
+            <option value="Romania">🇷🇴 रोमानिया (RON)</option>
+            <option value="Bulgaria">🇧🇬 बुल्गेरिया (BGN)</option>
+            <option value="Poland">🇵🇱 पोल्यान्ड (PLN)</option>
+            <option value="Germany">🇩🇪 जर्मनी (EUR)</option>
+            <option value="Italy">🇮🇹 इटाली (EUR)</option>
+            <option value="France">🇫🇷 फ्रान्स (EUR)</option>
+            <option value="Spain">🇪🇸 स्पेन (EUR)</option>
+            <option value="Portugal">🇵🇹 पोर्चुगल (EUR)</option>
+            <option value="Austria">🇦🇹 अस्ट्रिया (EUR)</option>
+            <option value="Belgium">🇧🇪 बेल्जियम (EUR)</option>
+            <option value="Netherlands">🇳🇱 नेदरल्यान्ड्स (EUR)</option>
+            <option value="Croatia">🇭🇷 क्रोएसिया (EUR)</option>
+          </optgroup>
+          <optgroup label="खाडी मुलुकहरू (Gulf / GCC)">
+            <option value="Qatar">🇶🇦 कतार (QAR)</option>
+            <option value="Saudi Arabia">🇸🇦 साउदी अरब (SAR)</option>
+            <option value="UAE">🇦🇪 दुबई / UAE (AED)</option>
+            <option value="Kuwait">🇰🇼 कुवेत (KWD)</option>
+            <option value="Bahrain">🇧🇭 बहराइन (BHD)</option>
+            <option value="Oman">🇴🇲 ओमान (OMR)</option>
+          </optgroup>
+          <optgroup label="दक्षिणपूर्व एसिया (Southeast Asia)">
+            <option value="Malaysia">🇲🇾 मलेसिया (MYR)</option>
+          </optgroup>
+        </select>
+        <span class="badge" id="foreignCurrencyBadge">EUR</span>
+      </div>
+    </div>
+    <div class="main-metric" id="greeceBalance">€0</div>
+    <div class="eur-npr-box">
+      <span id="greeceNprEquivalent">≈ रु 0 (दर: 163.66)</span>
+      <button type="button" class="rate-edit-btn" id="editRateBtn">दर बदल्नुहोस्</button>
+    </div>
+    <div class="sub-grid">
+      <div class="sub-item">
+        <span>कुल आम्दानी (Income)</span>
+        <strong id="greeceIncome" style="color: var(--green);">€0</strong>
+      </div>
+      <div class="sub-item">
+        <span>कुल खर्च (Expense)</span>
+        <strong id="greeceExpense" style="color: var(--red);">€0</strong>
+      </div>
+    </div>
+    <a href="greece.html" class="card-link" id="foreignCardLink">ग्रीस विस्तृत विवरण हेर्नुहोस् →</a>
+  </div>
+
+  <!-- २. नेपाल बैंक र आपत्कालीन बचत कार्ड -->
+  <div class="dash-card nepal">
+    <div class="card-top">
+      <h2 class="card-title">नेपाल बैंक र बचत (NPR)</h2>
+      <span class="badge blue">NPR रु</span>
+    </div>
+    <div class="main-metric" id="nepalBankBalance">रु 0</div>
+    <div class="sub-grid">
+      <div class="sub-item">
+        <span>आपत्कालीन बचत (Emergency)</span>
+        <strong id="emergencySaving" style="color: var(--blue);">रु 0</strong>
+      </div>
+      <div class="sub-item">
+        <span>बचत (Savings)</span>
+        <strong id="savingsTotal" style="color: var(--green);">रु 0</strong>
+      </div>
+      <div class="sub-item">
+        <span>नेपाल जम्मा खर्च</span>
+        <strong id="nepalExpense" style="color: var(--red);">रु 0</strong>
+      </div>
+    </div>
+    <a href="nepal.html" class="card-link">नेपाल बैंक स्टेटमेन्ट हेर्नुहोस् →</a>
+  </div>
+
+  <!-- ३. कुल ऋण सारांश कार्ड -->
+  <div class="dash-card loan">
+    <div class="card-top">
+      <h2 class="card-title">ऋण विवरण (Loan Account)</h2>
+      <span class="badge orange">LOANS</span>
+    </div>
+    <div class="main-metric" id="dueLoan" style="color: var(--orange);">बाँकी साँवा: रु 0</div>
+    <div class="sub-grid">
+      <div class="sub-item">
+        <span>कुल साँवा ऋण</span>
+        <strong id="totalLoanTaken">रु 0</strong>
+      </div>
+      <div class="sub-item">
+        <span>तिरेको साँवा (Repayment)</span>
+        <strong id="totalLoanPaid" style="color: var(--green);">रु 0</strong>
+      </div>
+    </div>
+    <div class="interest-line" id="estMonthlyInterest">अनुमानित मासिक ब्याज: रु 0</div>
+    <a href="loans.html" class="card-link">L001–L008 ऋण र ब्याज तालिका हेर्नुहोस् →</a>
+  </div>
+
+  <!-- ४. स्कूल फी खाता -->
+  <div class="dash-card school-fee">
+    <div class="card-top">
+      <h2 class="card-title">स्कूल फी खाता (NPR)</h2>
+      <span class="badge" style="background:#ede9fe;color:#6d28d9;">SCHOOL FEE</span>
+    </div>
+    <div class="main-metric" id="schoolFeeBalance">रु 0</div>
+    <div class="sub-grid">
+      <div class="sub-item">
+        <span>कुल जम्मा</span>
+        <strong id="schoolFeeDeposits" style="color:var(--green);">रु 0</strong>
+      </div>
+      <div class="sub-item">
+        <span>कुल फी भुक्तानी</span>
+        <strong id="schoolFeePayments" style="color:var(--red);">रु 0</strong>
+      </div>
+    </div>
+    <a href="school-fee.html" class="card-link">स्कूल फी खाता विवरण हेर्नुहोस् →</a>
+  </div>
+
+  <!-- ५. दैनिक काम खाता -->
+  <div class="dash-card">
+    <div class="card-top">
+      <h2 class="card-title">दैनिक काम र मेहनताना (Daily Work)</h2>
+      <span class="badge">WORK</span>
+    </div>
+    <div class="main-metric" id="workRemaining">बाँकी: €0</div>
+    <div class="sub-grid">
+      <div class="sub-item">
+        <span>कुल काम दिन</span>
+        <strong id="workDays">0 दिन</strong>
+      </div>
+      <div class="sub-item">
+        <span>कुल मेहनताना</span>
+        <strong id="workEarnings" style="color:var(--green);">€0</strong>
+      </div>
+    </div>
+    <a href="daily-work.html" class="card-link">दैनिक काम विवरण हेर्नुहोस् →</a>
+  </div>
+
+  <!-- ६. नयाँ कारोबार थप्ने फारम -->
+  <div class="form-card">
+    <h2>नयाँ कारोबार थप्नुहोस्</h2>
+
+    <div class="row-2">
+      <div>
+        <label for="txDate">कारोबार मिति (Date)</label>
+        <input type="date" id="txDate">
+      </div>
+      <div>
+        <label for="txType">कारोबार प्रकार (Type)</label>
+        <select id="txType">
+          <option value="income">आम्दानी (Income)</option>
+          <option value="Household expense">घरायसी खर्च (Household)</option>
+          <option value="other expense">अन्य खर्च (Other expense)</option>
+          <option value="Send money to Nepal">नेपाल पैसा पठाएको (विदेशी → NPR बैंक)</option>
+          <option value="Bank deposit">बैंक जम्मा (Bank deposit)</option>
+          <option value="Bank withdrawal">बैंक झिकेको (Withdrawal)</option>
+          <option value="Emergency saving">आपत्कालीन बचत (Emergency)</option>
+          <option value="Savings">बचत (Savings)</option>
+          <option value="Loan received">ऋण लिएको (Loan received)</option>
+          <option value="Loan repayment">ऋण तिरेको (Repayment)</option>
+        </select>
+      </div>
     </div>
 
-    <div class="header">
-      <h1>मेरो फाइनान्स एप्स</h1>
-      <p>युरोप, खाडी, मलेसिया र नेपाल (NPR) को सम्पूर्ण हिसाब</p>
+    <div class="row-2" id="currencyAccountRow">
+      <div>
+        <label for="currency">मुद्रा (Currency)</label>
+        <select id="currency">
+          <option value="Euro">Euro (€)</option>
+          <option value="RON">RON (lei)</option>
+          <option value="BGN">BGN (лв)</option>
+          <option value="PLN">PLN (zł)</option>
+          <option value="QAR">QAR (QR)</option>
+          <option value="SAR">SAR (SR)</option>
+          <option value="AED">AED (AED)</option>
+          <option value="KWD">KWD (KD)</option>
+          <option value="BHD">BHD (BD)</option>
+          <option value="OMR">OMR (OMR)</option>
+          <option value="MYR">MYR (RM)</option>
+          <option value="NPR">NPR (रु)</option>
+        </select>
+      </div>
+      <div>
+        <label for="accountType">खाता (Account Type)</label>
+        <select id="accountType">
+          <option value="greece bank account">Foreign Bank Account</option>
+          <option value="Nepal bank account">Nepal Bank Account</option>
+          <option value="Cash in hand">Cash in hand</option>
+        </select>
+      </div>
     </div>
 
-    <div class="nav-grid">
-      <a href="greece.html" class="nav-btn" id="foreignNavLink">🇬🇷 ग्रीस खाता</a>
-      <a href="nepal.html" class="nav-btn">🇳🇵 नेपाल बैंक</a>
-      <a href="loans.html" class="nav-btn">📋 ऋण खाता</a>
-      <a href="school-fee.html" class="nav-btn">🎓 स्कूल फी खाता</a>
-      <a href="daily-work.html" class="nav-btn">🧑‍🌾 दैनिक काम</a>
+    <!-- नेपाल पैसा पठाउँदा दर (Rate) राख्ने बक्स -->
+    <div id="sendNepalWrapper" class="hidden">
+      <label for="exchangeRate" id="exchangeRateLabel">एक्सचेन्ज दर (1 Unit = कति NPR)</label>
+      <input type="number" id="exchangeRate" step="any" value="163.66" placeholder="जस्तै: 163.66">
+      <div class="helper-note" id="nprPreviewNote">नेपाल बैंकमा जम्मा हुने अनुमानित रकम: रु 0</div>
     </div>
 
-    <div class="dash-card">
-      <div class="card-top">
-        <h2 class="card-title" id="foreignCardTitle">ग्रीस खाता (EUR €)</h2>
-        <div class="card-controls">
-          <select id="activeCountrySelect" class="country-select" aria-label="देश छान्नुहोस्">
-            <optgroup label="युरोपियन देशहरू (Europe)">
-              <option value="Greece">🇬🇷 ग्रीस (EUR)</option>
-              <option value="Romania">🇷🇴 रोमानिया (RON)</option>
-              <option value="Bulgaria">🇧🇬 बुल्गेरिया (BGN)</option>
-              <option value="Poland">🇵🇱 पोल्यान्ड (PLN)</option>
-              <option value="Germany">🇩🇪 जर्मनी (EUR)</option>
-              <option value="Italy">🇮🇹 इटाली (EUR)</option>
-              <option value="France">🇫🇷 फ्रान्स (EUR)</option>
-              <option value="Spain">🇪🇸 स्पेन (EUR)</option>
-              <option value="Portugal">🇵🇹 पोर्चुगल (EUR)</option>
-              <option value="Austria">🇦🇹 अस्ट्रिया (EUR)</option>
-              <option value="Belgium">🇧🇪 बेल्जियम (EUR)</option>
-              <option value="Netherlands">🇳🇱 नेदरल्यान्ड्स (EUR)</option>
-              <option value="Croatia">🇭🇷 क्रोएसिया (EUR)</option>
-            </optgroup>
-            <optgroup label="खाडी मुलुकहरू (Gulf / GCC)">
-              <option value="Qatar">🇶🇦 कतार (QAR)</option>
-              <option value="Saudi Arabia">🇸🇦 साउदी अरब (SAR)</option>
-              <option value="UAE">🇦🇪 दुबई / UAE (AED)</option>
-              <option value="Kuwait">🇰🇼 कुवेत (KWD)</option>
-              <option value="Bahrain">🇧🇭 बहराइन (BHD)</option>
-              <option value="Oman">🇴🇲 ओमान (OMR)</option>
-            </optgroup>
-            <optgroup label="दक्षिणपूर्व एसिया (Southeast Asia)">
-              <option value="Malaysia">🇲🇾 मलेसिया (MYR)</option>
-            </optgroup>
-          </select>
-          <span class="badge" id="foreignCurrencyBadge">EUR</span>
-        </div>
-      </div>
-      <div class="main-metric" id="greeceBalance">€0</div>
-      <div class="eur-npr-box">
-        <span id="greeceNprEquivalent">≈ रु 0 (दर: 163.66)</span>
-        <button type="button" class="rate-edit-btn" id="editRateBtn">दर बदल्नुहोस्</button>
-      </div>
-      <div class="sub-grid">
-        <div class="sub-item">
-          <span>कुल आम्दानी (Income)</span>
-          <strong id="greeceIncome" style="color: var(--green);">€0</strong>
-        </div>
-        <div class="sub-item">
-          <span>कुल खर्च (Expense)</span>
-          <strong id="greeceExpense" style="color: var(--red);">€0</strong>
-        </div>
-      </div>
-      <a href="greece.html" class="card-link" id="foreignCardLink">ग्रीस विस्तृत विवरण हेर्नुहोस् →</a>
+    <div id="loanIdWrapper" class="hidden">
+      <label for="loanId">Loan ID (जस्तै: L001, L003, L004)</label>
+      <input type="text" id="loanId" placeholder="जस्तै: L003">
     </div>
 
-    <div class="dash-card nepal">
-      <div class="card-top">
-        <h2 class="card-title">नेपाल बैंक र बचत (NPR)</h2>
-        <span class="badge blue">NPR रु</span>
+    <div class="row-2">
+      <div>
+        <label for="amount" id="amountLabel">रकम (Amount)</label>
+        <input type="number" id="amount" step="any" placeholder="जस्तै: 30">
       </div>
-      <div class="main-metric" id="nepalBankBalance">रु 0</div>
-      <div class="sub-grid">
-        <div class="sub-item">
-          <span>आपत्कालीन बचत (Emergency)</span>
-          <strong id="emergencySaving" style="color: var(--blue);">रु 0</strong>
-        </div>
-        <div class="sub-item">
-          <span>बचत (Savings)</span>
-          <strong id="savingsTotal" style="color: var(--green);">रु 0</strong>
-        </div>
-        <div class="sub-item">
-          <span>नेपाल जम्मा खर्च</span>
-          <strong id="nepalExpense" style="color: var(--red);">रु 0</strong>
-        </div>
+      <div>
+        <label for="description">विवरण (Description)</label>
+        <input type="text" id="description" placeholder="जस्तै: Send money Nepal">
       </div>
-      <a href="nepal.html" class="card-link">नेपाल बैंक स्टेटमेन्ट हेर्नुहोस् →</a>
     </div>
 
-    <div class="dash-card loan">
-      <div class="card-top">
-        <h2 class="card-title">ऋण विवरण (Loan Account)</h2>
-        <span class="badge orange">LOANS</span>
-      </div>
-      <div class="main-metric" id="dueLoan" style="color: var(--orange);">बाँकी साँवा: रु 0</div>
-      <div class="sub-grid">
-        <div class="sub-item">
-          <span>कुल साँवा ऋण</span>
-          <strong id="totalLoanTaken">रु 0</strong>
-        </div>
-        <div class="sub-item">
-          <span>तिरेको साँवा (Repayment)</span>
-          <strong id="totalLoanPaid" style="color: var(--green);">रु 0</strong>
-        </div>
-      </div>
-      <div class="interest-line" id="estMonthlyInterest">अनुमानित मासिक ब्याज: रु 0</div>
-      <a href="loans.html" class="card-link">L001–L008 ऋण र ब्याज तालिका हेर्नुहोस् →</a>
+    <button type="button" class="btn-primary" id="saveTxBtn">कारोबार सेभ गर्नुहोस्</button>
+  </div>
+
+  <!-- ७. पछिल्ला कारोबार सूची -->
+  <div class="form-card">
+    <div class="card-header-row">
+      <h2 style="margin:0;">पछिल्ला कारोबारहरू</h2>
+      <button type="button" class="btn-export" id="exportCsvBtn">⬇ CSV Export</button>
     </div>
+    <ul class="tx-list" id="recentTxList"></ul>
+  </div>
 
-    <div class="dash-card school-fee">
-      <div class="card-top">
-        <h2 class="card-title">स्कूल फी खाता (NPR)</h2>
-        <span class="badge" style="background:#ede9fe;color:#6d28d9;">SCHOOL FEE</span>
-      </div>
-      <div class="main-metric" id="schoolFeeBalance">रु 0</div>
-      <div class="sub-grid">
-        <div class="sub-item">
-          <span>कुल जम्मा</span>
-          <strong id="schoolFeeDeposits" style="color:var(--green);">रु 0</strong>
-        </div>
-        <div class="sub-item">
-          <span>कुल फी भुक्तानी</span>
-          <strong id="schoolFeePayments" style="color:var(--red);">रु 0</strong>
-        </div>
-      </div>
-      <a href="school-fee.html" class="card-link">स्कूल फी खाता विवरण हेर्नुहोस् →</a>
+  <!-- ८. ब्याकअप, रिस्टोर र रिसेट -->
+  <div class="form-card">
+    <h2>डेटा ब्याकअप र सुरक्षा</h2>
+    <div class="row-3">
+      <button type="button" class="btn-sec btn-backup" id="backupJsonBtn">💾 Backup</button>
+      <button type="button" class="btn-sec btn-restore" id="restoreJsonBtn">📂 Restore</button>
+      <button type="button" class="btn-sec btn-reset" id="resetAllBtn">🗑 Reset</button>
     </div>
-
-    <div class="dash-card">
-      <div class="card-top">
-        <h2 class="card-title">दैनिक काम र मेहनताना (Daily Work)</h2>
-        <span class="badge">WORK</span>
-      </div>
-      <div class="main-metric" id="workRemaining">बाँकी: €0</div>
-      <div class="sub-grid">
-        <div class="sub-item">
-          <span>कुल काम दिन</span>
-          <strong id="workDays">0 दिन</strong>
-        </div>
-        <div class="sub-item">
-          <span>कुल मेहनताना</span>
-          <strong id="workEarnings" style="color:var(--green);">€0</strong>
-        </div>
-      </div>
-      <a href="daily-work.html" class="card-link">दैनिक काम विवरण हेर्नुहोस् →</a>
-    </div>
-
-    <div class="form-card">
-      <h2>नयाँ कारोबार थप्नुहोस्</h2>
-
-      <div class="row-2">
-        <div>
-          <label for="txDate">कारोबार मिति (Date)</label>
-          <input type="date" id="txDate">
-        </div>
-        <div>
-          <label for="txType">कारोबार प्रकार (Type)</label>
-          <select id="txType">
-            <option value="income">आम्दानी (Income)</option>
-            <option value="Household expense">घरायसी खर्च (Household)</option>
-            <option value="other expense">अन्य खर्च (Other expense)</option>
-            <option value="Send money to Nepal">नेपाल पैसा पठाएको (विदेशी → NPR बैंक)</option>
-            <option value="Bank deposit">बैंक जम्मा (Bank deposit)</option>
-            <option value="Bank withdrawal">बैंक झिकेको (Withdrawal)</option>
-            <option value="Emergency saving">आपत्कालीन बचत (Emergency)</option>
-            <option value="Savings">बचत (Savings)</option>
-            <option value="Loan received">ऋण लिएको (Loan received)</option>
-            <option value="Loan repayment">ऋण तिरेको (Repayment)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2" id="currencyAccountRow">
-        <div>
-          <label for="currency">मुद्रा (Currency)</label>
-          <select id="currency">
-            <option value="Euro">Euro (€)</option>
-            <option value="RON">RON (lei)</option>
-            <option value="BGN">BGN (лв)</option>
-            <option value="PLN">PLN (zł)</option>
-            <option value="QAR">QAR (QR)</option>
-            <option value="SAR">SAR (SR)</option>
-            <option value="AED">AED (AED)</option>
-            <option value="KWD">KWD (KD)</option>
-            <option value="BHD">BHD (BD)</option>
-            <option value="OMR">OMR (OMR)</option>
-            <option value="MYR">MYR (RM)</option>
-            <option value="NPR">NPR (रु)</option>
-          </select>
-        </div>
-        <div>
-          <label for="accountType">खाता (Account Type)</label>
-          <select id="accountType">
-            <option value="greece bank account">Foreign Bank Account</option>
-            <option value="Nepal bank account">Nepal Bank Account</option>
-            <option value="Cash in hand">Cash in hand</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="sendNepalWrapper" class="hidden">
-        <label for="exchangeRate" id="exchangeRateLabel">एक्सचेन्ज दर (1 Unit = कति NPR)</label>
-        <input type="number" id="exchangeRate" step="any" value="163.66" placeholder="जस्तै: 163.66">
-        <div class="helper-note" id="nprPreviewNote">नेपाल बैंकमा जम्मा हुने अनुमानित रकम: रु 0</div>
-      </div>
-
-      <div id="loanIdWrapper" class="hidden">
-        <label for="loanId">Loan ID (जस्तै: L001, L003, L004)</label>
-        <input type="text" id="loanId" placeholder="जस्तै: L003">
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label for="amount" id="amountLabel">रकम (Amount)</label>
-          <input type="number" id="amount" step="any" placeholder="जस्तै: 30">
-        </div>
-        <div>
-          <label for="description">विवरण (Description)</label>
-          <input type="text" id="description" placeholder="जस्तै: Send money Nepal">
-        </div>
-      </div>
-
-      <button type="button" class="btn-primary" id="saveTxBtn">कारोबार सेभ गर्नुहोस्</button>
-    </div>
-
-    <div class="form-card">
-      <div class="card-header-row">
-        <h2 style="margin:0;">पछिल्ला कारोबारहरू</h2>
-        <button type="button" class="btn-export" id="exportCsvBtn">⬇ CSV Export</button>
-      </div>
-      <ul class="tx-list" id="recentTxList"></ul>
-    </div>
-
-    <div class="form-card">
-      <h2>डेटा ब्याकअप र सुरक्षा</h2>
-      <div class="row-3">
-        <button type="button" class="btn-sec btn-backup" id="backupJsonBtn">💾 Backup</button>
-        <button type="button" class="btn-sec btn-restore" id="restoreJsonBtn">📂 Restore</button>
-        <button type="button" class="btn-sec btn-reset" id="resetAllBtn">🗑 Reset</button>
-      </div>
-      <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
-    </div>
+    <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
   </div>
 
   <script>
-    // यहाँ आफ्नो Google Apps Script Web App URL राख्नुहोस्
-    const SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
-    const APP_NAME = "mero_finance";
+    const DATA_KEY = "my_finance_2026_v1";
+    const BANK_OPENING_KEY = "nepal_bank_opening_v1";
+    const LOAN_ACC_KEY = "loan_accounts_2026_v1";
+    const LOAN_MONTHS_KEY = "loan_months_2026_v1";
+    const SCHOOL_FEE_KEY = "school_fee_transactions_v1";
+    const SCHOOL_FEE_OPENING_KEY = "school_fee_opening_v1";
+    const SCHOOL_FEE_SCHOOLS_KEY = "school_fee_schools_v1";
+    const DAILY_WORK_KEY = "daily_work_records_v1";
+    const DAILY_WORK_PAYMENTS_KEY = "daily_work_payments_v1";
+    const ACTIVE_COUNTRY_KEY = "my_finance_active_country_v1";
+    const COUNTRY_RATES_KEY = "my_finance_country_rates_v1";
 
-    const SESSION_KEY = "mero_session_v1";
-    function getSession() {
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; }
-    }
-    function setSession(s) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-    }
-    function clearSession() {
-      localStorage.removeItem(SESSION_KEY);
-    }
-
-    function scopedKey(base) {
-      const s = getSession();
-      const uid = s && s.phone ? String(s.phone).trim() : "guest";
-      return `${APP_NAME}_${uid}_${base}`;
-    }
-
-    async function callBackend(payload) {
-      if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_APPS_SCRIPT_WEB_APP_URL_HERE")) {
-        return { ok: false, message: "कृपया कोडमा Apps Script Web App URL राख्नुहोस्।" };
-      }
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
-
-    // Auth UI
-    const authGateEl = document.getElementById("authGate");
-    const appShellEl = document.getElementById("appShell");
-    const authMsgEl = document.getElementById("authMsg");
-    const userSessionInfoEl = document.getElementById("userSessionInfo");
-
-    document.querySelectorAll(".auth-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".auth-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const mode = btn.dataset.mode;
-        document.getElementById("panelActivate").classList.toggle("hidden", mode !== "activate");
-        document.getElementById("panelLogin").classList.toggle("hidden", mode !== "login");
-        document.getElementById("panelRequest").classList.toggle("hidden", mode !== "request");
-        authMsgEl.textContent = "";
-      });
-    });
-
-    function setAuthMsg(text, ok) {
-      authMsgEl.textContent = text;
-      authMsgEl.style.color = ok ? "#15803d" : "#b91c1c";
-    }
-
-    async function enterApp(session) {
-      setSession(session);
-      authGateEl.classList.add("hidden");
-      appShellEl.classList.remove("hidden");
-      userSessionInfoEl.textContent = `${session.name || "प्रयोगकर्ता"} (${session.phone}) • म्याद: ${session.subscription_end || "-"}`;
-      syncActiveCountryUI();
-      await syncFromSheet();
-      renderDashboard();
-    }
-
-    document.getElementById("btnActivateSubmit").addEventListener("click", async () => {
-      const name = document.getElementById("actName").value.trim();
-      const phone = document.getElementById("actPhone").value.trim();
-      const code = document.getElementById("actCode").value.trim();
-      const newPassword = document.getElementById("actPass").value.trim();
-      setAuthMsg("जाँच हुँदैछ...", true);
-      const r = await callBackend({ action: "activate_or_reset", name, phone, code, newPassword });
-      setAuthMsg(r.message, r.ok);
-      if (r.ok) {
-        const loginRes = await callBackend({ action: "login", phone, password: newPassword });
-        if (loginRes.ok) await enterApp(loginRes);
-      }
-    });
-
-    document.getElementById("btnLoginSubmit").addEventListener("click", async () => {
-      const phone = document.getElementById("loginPhone").value.trim();
-      const password = document.getElementById("loginPass").value.trim();
-      setAuthMsg("लगइन हुँदैछ...", true);
-      const r = await callBackend({ action: "login", phone, password });
-      setAuthMsg(r.message, r.ok);
-      if (r.ok) await enterApp(r);
-    });
-
-    document.getElementById("btnRequestSubmit").addEventListener("click", async () => {
-      const phone = document.getElementById("reqPhone").value.trim();
-      setAuthMsg("अनुरोध पठाइँदैछ...", true);
-      const r = await callBackend({ action: "request_reset", phone });
-      setAuthMsg(r.message, r.ok);
-    });
-
-    document.getElementById("btnLogout").addEventListener("click", () => {
-      clearSession();
-      appShellEl.classList.add("hidden");
-      authGateEl.classList.remove("hidden");
-    });
-
-    // Dashboard logic (scoped per user)
     const COUNTRY_CONFIG = {
+      // युरोपियन देशहरू (Europe)
       "Greece":      { region: "Europe", flag: "🇬🇷", label: "ग्रीस खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
       "Romania":     { region: "Europe", flag: "🇷🇴", label: "रोमानिया खाता",     currency: "RON",  code: "RON", symbol: "lei ",   defaultRate: 32.8 },
       "Bulgaria":    { region: "Europe", flag: "🇧🇬", label: "बुल्गेरिया खाता",   currency: "BGN",  code: "BGN", symbol: "лв ",    defaultRate: 83.6 },
@@ -681,17 +605,21 @@
       "Belgium":     { region: "Europe", flag: "🇧🇪", label: "बेल्जियम खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
       "Netherlands": { region: "Europe", flag: "🇳🇱", label: "नेदरल्यान्ड्स खाता", currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
       "Croatia":     { region: "Europe", flag: "🇭🇷", label: "क्रोएसिया खाता",    currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+
+      // खाडी मुलुकहरू (Gulf / GCC)
       "Qatar":        { region: "Gulf", flag: "🇶🇦", label: "कतार खाता",        currency: "QAR", code: "QAR", symbol: "QR ",  defaultRate: 41.2 },
       "Saudi Arabia": { region: "Gulf", flag: "🇸🇦", label: "साउदी अरब खाता",   currency: "SAR", code: "SAR", symbol: "SR ",  defaultRate: 40.0 },
       "UAE":          { region: "Gulf", flag: "🇦🇪", label: "दुबई / UAE खाता",  currency: "AED", code: "AED", symbol: "AED ", defaultRate: 40.9 },
       "Kuwait":       { region: "Gulf", flag: "🇰🇼", label: "कुवेत खाता",       currency: "KWD", code: "KWD", symbol: "KD ",  defaultRate: 485.0 },
       "Bahrain":      { region: "Gulf", flag: "🇧🇭", label: "बहराइन खाता",      currency: "BHD", code: "BHD", symbol: "BD ",  defaultRate: 396.0 },
       "Oman":         { region: "Gulf", flag: "🇴🇲", label: "ओमान खाता",        currency: "OMR", code: "OMR", symbol: "OMR ", defaultRate: 386.0 },
+
+      // दक्षिणपूर्व एसिया (Southeast Asia)
       "Malaysia": { region: "SEA", flag: "🇲🇾", label: "मलेसिया खाता", currency: "MYR", code: "MYR", symbol: "RM ", defaultRate: 33.4 }
     };
 
-    let transactions = [];
-    let loanAccounts = [];
+    let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+    let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
 
     const txDateEl = document.getElementById("txDate");
     const txTypeEl = document.getElementById("txType");
@@ -723,22 +651,31 @@
     const editRateBtn = document.getElementById("editRateBtn");
 
     function getCountryRates() {
-      try { return JSON.parse(localStorage.getItem(scopedKey("country_rates"))) || {}; } catch { return {}; }
+      try {
+        return JSON.parse(localStorage.getItem(COUNTRY_RATES_KEY)) || {};
+      } catch {
+        return {};
+      }
     }
+
     function getActiveCountry() {
-      const saved = localStorage.getItem(scopedKey("active_country"));
+      const saved = localStorage.getItem(ACTIVE_COUNTRY_KEY);
       return COUNTRY_CONFIG[saved] ? saved : "Greece";
     }
+
     function getRateForCountry(country) {
       const cfg = COUNTRY_CONFIG[country] || COUNTRY_CONFIG["Greece"];
-      const saved = Number(getCountryRates()[country]);
+      const rates = getCountryRates();
+      const saved = Number(rates[country]);
       return saved > 0 ? saved : cfg.defaultRate;
     }
+
     function setRateForCountry(country, rate) {
       const rates = getCountryRates();
       rates[country] = rate;
-      localStorage.setItem(scopedKey("country_rates"), JSON.stringify(rates));
+      localStorage.setItem(COUNTRY_RATES_KEY, JSON.stringify(rates));
     }
+
     function normalizeTxCountry(tx) {
       if (tx.country && COUNTRY_CONFIG[tx.country]) return tx.country;
       if (tx.currency === "Euro") return "Greece";
@@ -750,6 +687,7 @@
       const country = getActiveCountry();
       const cfg = COUNTRY_CONFIG[country];
       const detailUrl = `greece.html?country=${encodeURIComponent(country)}`;
+
       activeCountrySelectEl.value = country;
       foreignCardTitleEl.textContent = `${cfg.label} (${cfg.code} ${cfg.symbol.trim()})`;
       foreignCurrencyBadgeEl.textContent = cfg.code;
@@ -757,9 +695,11 @@
       foreignCardLinkEl.textContent = `${cfg.label.replace(" खाता", "")} विस्तृत विवरण हेर्नुहोस् →`;
       foreignNavLinkEl.href = detailUrl;
       foreignNavLinkEl.textContent = `${cfg.flag} ${cfg.label}`;
+
       const rate = getRateForCountry(country);
       exchangeRateEl.value = String(rate);
       exchangeRateLabelEl.textContent = `एक्सचेन्ज दर (1 ${cfg.code} = कति NPR, जस्तै: ${rate})`;
+
       if (txTypeEl.value !== "Loan received" && txTypeEl.value !== "Loan repayment" && txTypeEl.value !== "Savings") {
         currencyEl.value = cfg.currency;
         accountTypeEl.value = "greece bank account";
@@ -771,7 +711,7 @@
     }
 
     activeCountrySelectEl.addEventListener("change", function () {
-      localStorage.setItem(scopedKey("active_country"), this.value);
+      localStorage.setItem(ACTIVE_COUNTRY_KEY, this.value);
       syncActiveCountryUI();
       renderDashboard();
     });
@@ -783,7 +723,10 @@
       const input = prompt(`आजको 1 ${cfg.code} = कति NPR राख्ने?`, String(currentRate));
       if (input === null) return;
       const parsed = Number(input);
-      if (!Number.isFinite(parsed) || parsed <= 0) return alert("कृपया सही दर राख्नुहोस्।");
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        alert("कृपया सही दर राख्नुहोस्।");
+        return;
+      }
       setRateForCountry(country, parsed);
       exchangeRateEl.value = String(parsed);
       updateNprPreview();
@@ -791,6 +734,21 @@
     });
 
     txDateEl.value = new Date().toISOString().split("T")[0];
+
+    function updateNprPreview() {
+      const foreignAmt = Number(amountEl.value) || 0;
+      const rate = Number(exchangeRateEl.value) || 0;
+      const nprAmt = Math.round(foreignAmt * rate);
+      const allocation = getNprAllocation(nprAmt);
+      nprPreviewNoteEl.textContent =
+        `नेपालमा आउने कुल रकम: रु ${nprAmt.toLocaleString()}\n` +
+        `आपत्कालीन बचत 15%: रु ${allocation.emergency.toLocaleString()}\n` +
+        `बैंकमा बचत 10%: रु ${allocation.savings.toLocaleString()}\n` +
+        `ऋण 25% (L004/L005 बराबर): रु ${allocation.loanTotal.toLocaleString()} ` +
+          `(L004 रु ${allocation.loanL004.toLocaleString()}, L005 रु ${allocation.loanL005.toLocaleString()})\n` +
+        `स्कूल फी खाता 20%: रु ${allocation.schoolFee.toLocaleString()}\n` +
+        `घरखर्च 30%: रु ${allocation.household.toLocaleString()}`;
+    }
 
     function getNprAllocation(nprAmount) {
       const emergency = Math.round(nprAmount * 0.15);
@@ -809,23 +767,10 @@
       };
     }
 
-    function updateNprPreview() {
-      const foreignAmt = Number(amountEl.value) || 0;
-      const rate = Number(exchangeRateEl.value) || 0;
-      const nprAmt = Math.round(foreignAmt * rate);
-      const allocation = getNprAllocation(nprAmt);
-      nprPreviewNoteEl.textContent =
-        `नेपालमा आउने कुल रकम: रु ${nprAmt.toLocaleString()}\n` +
-        `आपत्कालीन बचत 15%: रु ${allocation.emergency.toLocaleString()}\n` +
-        `बैंकमा बचत 10%: रु ${allocation.savings.toLocaleString()}\n` +
-        `ऋण 25% (L004/L005 बराबर): रु ${allocation.loanTotal.toLocaleString()} (L004 रु ${allocation.loanL004.toLocaleString()}, L005 रु ${allocation.loanL005.toLocaleString()})\n` +
-        `स्कूल फी खाता 20%: रु ${allocation.schoolFee.toLocaleString()}\n` +
-        `घरखर्च 30%: रु ${allocation.household.toLocaleString()}`;
-    }
-
     function syncFormByType() {
       const val = txTypeEl.value;
       const cfg = COUNTRY_CONFIG[getActiveCountry()];
+
       if (val === "Send money to Nepal") {
         sendNepalWrapperEl.classList.remove("hidden");
         loanIdWrapper.classList.add("hidden");
@@ -853,112 +798,97 @@
     amountEl.addEventListener("input", updateNprPreview);
     exchangeRateEl.addEventListener("input", function () {
       const rate = Number(exchangeRateEl.value);
-      if (rate > 0) setRateForCountry(getActiveCountry(), rate);
+      if (rate > 0) {
+        setRateForCountry(getActiveCountry(), rate);
+      }
       updateNprPreview();
       renderDashboard();
     });
+    syncActiveCountryUI();
+    syncFormByType();
+
     currencyEl.addEventListener("change", function () {
-      accountTypeEl.value = currencyEl.value === "NPR" ? "Nepal bank account" : "greece bank account";
+      if (currencyEl.value === "NPR") {
+        accountTypeEl.value = "Nepal bank account";
+      } else {
+        accountTypeEl.value = "greece bank account";
+      }
     });
 
-    function saveLocalTx() {
-      localStorage.setItem(scopedKey("tx"), JSON.stringify(transactions));
-    }
-
-    async function syncFromSheet() {
-      const s = getSession();
-      if (!s || !s.phone || !s.session_token) return;
-      try {
-        const res = await callBackend({
-          action: "get_data",
-          phone: s.phone,
-          session_token: s.session_token,
-          app_name: APP_NAME
-        });
-        if (res.ok && Array.isArray(res.data)) {
-          transactions = res.data.map(row => ({
-            id: row.id || Date.now(),
-            date: row.date_ad || "",
-            date_bs: row.date_bs || "",
-            type: row.transaction_type || "income",
-            currency: row.currency || "NPR",
-            account: row.account_type || "Nepal bank account",
-            loanId: row.loan_id || "",
-            amount: Number(row.amount) || 0,
-            description: row.description || ""
-          }));
-          saveLocalTx();
-        }
-      } catch (_) {}
-    }
-
-    async function pushTxToSheet(tx) {
-      const s = getSession();
-      if (!s || !s.phone || !s.session_token) return;
-      try {
-        await callBackend({
-          action: "add_data",
-          phone: s.phone,
-          session_token: s.session_token,
-          app_name: APP_NAME,
-          date_ad: tx.date,
-          date_bs: tx.date_bs || "",
-          transaction_type: tx.type,
-          category: tx.country || tx.type,
-          amount: tx.amount,
-          currency: tx.currency,
-          account_type: tx.account,
-          loan_id: tx.loanId || "",
-          description: tx.description || ""
-        });
-      } catch (_) {}
+    function saveAll() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
     }
 
     function deleteTx(id) {
-      transactions = transactions.filter(t => String(t.id) !== String(id));
-      saveLocalTx();
+      const target = transactions.find(t => t.id === id);
+      if (target && target.linkId) {
+        transactions = transactions.filter(t => t.linkId !== target.linkId);
+        const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
+        localStorage.setItem(SCHOOL_FEE_KEY, JSON.stringify(
+          schoolFeeTransactions.filter(tx => tx.linkId !== target.linkId)
+        ));
+      } else {
+        transactions = transactions.filter(t => t.id !== id);
+      }
+      saveAll();
       renderDashboard();
     }
 
     function getMonthlyRateDecimal(preset, val) {
       const rateVal = Number(val) || 0;
       if (!preset || preset === "none" || rateVal <= 0) return 0;
-      if (preset === "village_3" || preset === "village_2") return rateVal / 100;
+      if (preset === "village_3" || preset === "village_2") {
+        return rateVal / 100;
+      }
       return (rateVal / 100) / 12;
     }
 
     function renderDashboard() {
-      transactions = JSON.parse(localStorage.getItem(scopedKey("tx"))) || [];
-      loanAccounts = JSON.parse(localStorage.getItem(scopedKey("loans"))) || [];
+      transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+      loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
 
       const activeCountry = getActiveCountry();
       const cfg = COUNTRY_CONFIG[activeCountry];
 
-      let fIncome = 0, fExpense = 0;
-      let bankOpening = Number(localStorage.getItem(scopedKey("bank_opening"))) || 0;
-      let nBankBalance = bankOpening;
-      let nExpense = 0, emergencyTotal = 0, savingsTotal = 0;
+      let fIncome = 0;
+      let fExpense = 0;
 
-      const schoolFeeTransactions = JSON.parse(localStorage.getItem(scopedKey("school_tx"))) || [];
-      const schoolFeeOpening = Number(localStorage.getItem(scopedKey("school_opening"))) || 0;
-      let schoolFeeBalance = schoolFeeOpening, schoolFeeDeposits = 0, schoolFeePayments = 0;
+      let bankOpening = Number(localStorage.getItem(BANK_OPENING_KEY)) || 0;
+      let nBankBalance = bankOpening;
+      let nExpense = 0;
+      let emergencyTotal = 0;
+      let savingsTotal = 0;
+      const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
+      const schoolFeeOpening = Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0;
+      const dailyWorkRecords = JSON.parse(localStorage.getItem(DAILY_WORK_KEY)) || [];
+      const dailyWorkPayments = JSON.parse(localStorage.getItem(DAILY_WORK_PAYMENTS_KEY)) || [];
+      const workDays = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.workDays) || (record.workDate ? 1 : 0)), 0);
+      const workEarnings = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.earnings ?? record.dailyWage) || 0), 0);
+      const workPaid = dailyWorkRecords.reduce((sum, record) => sum + (Number(record.paymentReceived) || 0), 0) +
+        dailyWorkPayments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+      const workRemainingEl = document.getElementById("workRemaining");
+      if (workRemainingEl) {
+        workRemainingEl.textContent = "बाँकी: €" + (workEarnings - workPaid).toLocaleString();
+        document.getElementById("workDays").textContent = workDays + " दिन";
+        document.getElementById("workEarnings").textContent = "€" + workEarnings.toLocaleString();
+      }
+      let schoolFeeBalance = schoolFeeOpening;
+      let schoolFeeDeposits = 0;
+      let schoolFeePayments = 0;
       schoolFeeTransactions.forEach(tx => {
         const amt = Number(tx.amount) || 0;
-        if (tx.type === "deposit") { schoolFeeBalance += amt; schoolFeeDeposits += amt; }
-        else if (tx.type === "payment") { schoolFeeBalance -= amt; schoolFeePayments += amt; }
+        if (tx.type === "deposit") {
+          schoolFeeBalance += amt;
+          schoolFeeDeposits += amt;
+        } else if (tx.type === "payment") {
+          schoolFeeBalance -= amt;
+          schoolFeePayments += amt;
+        }
       });
 
-      const dailyWorkRecords = JSON.parse(localStorage.getItem(scopedKey("work_records"))) || [];
-      const dailyWorkPayments = JSON.parse(localStorage.getItem(scopedKey("work_payments"))) || [];
-      const workDays = dailyWorkRecords.reduce((sum, r) => sum + (Number(r.workDays) || (r.workDate ? 1 : 0)), 0);
-      const workEarnings = dailyWorkRecords.reduce((sum, r) => sum + (Number(r.earnings ?? r.dailyWage) || 0), 0);
-      const workPaid = dailyWorkRecords.reduce((sum, r) => sum + (Number(r.paymentReceived) || 0), 0) +
-        dailyWorkPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      document.getElementById("workRemaining").textContent = "बाँकी: €" + (workEarnings - workPaid).toLocaleString();
-      document.getElementById("workDays").textContent = workDays + " दिन";
-      document.getElementById("workEarnings").textContent = "€" + workEarnings.toLocaleString();
+      let unlinkedLoanReceived = 0;
+      let unlinkedLoanPaid = 0;
 
-      let unlinkedLoanReceived = 0, unlinkedLoanPaid = 0;
       const loanMap = new Map();
       loanAccounts.forEach(acc => {
         const key = String(acc.loanId || "").trim().toUpperCase();
@@ -973,6 +903,7 @@
       });
 
       recentTxListEl.innerHTML = "";
+
       if (transactions.length === 0) {
         recentTxListEl.innerHTML = "<p style='color:#64748b;font-size:13px;'>अहिलेसम्म कुनै कारोबार प्रविष्ट गरिएको छैन।</p>";
       }
@@ -983,21 +914,49 @@
         const txCountry = normalizeTxCountry(tx);
 
         if (tx.currency !== "NPR" && txCountry === activeCountry) {
-          if (tx.type === "income") fIncome += amt;
-          else fExpense += amt;
+          if (tx.type === "income") {
+            fIncome += amt;
+          } else {
+            fExpense += amt;
+          }
         }
+
         if (tx.currency === "NPR") {
           if (tx.account === "Nepal bank account") {
-            if (tx.type === "Bank deposit" || tx.type === "income") nBankBalance += amt;
-            else if (["Bank withdrawal", "Household expense", "other expense", "Loan repayment"].includes(tx.type)) nBankBalance -= amt;
+            if (tx.type === "Bank deposit" || tx.type === "income") {
+              nBankBalance += amt;
+            } else if (
+              tx.type === "Bank withdrawal" ||
+              tx.type === "Household expense" ||
+              tx.type === "other expense" ||
+              tx.type === "Loan repayment"
+            ) {
+              nBankBalance -= amt;
+            }
           }
-          if (tx.type === "Household expense" || tx.type === "other expense") nExpense += amt;
-          if (tx.type === "Emergency saving") emergencyTotal += amt;
-          if (tx.type === "Savings") savingsTotal += amt;
+
+          if (tx.type === "Household expense" || tx.type === "other expense") {
+            nExpense += amt;
+          }
+          if (tx.type === "Emergency saving") {
+            emergencyTotal += amt;
+          }
+          if (tx.type === "Savings") {
+            savingsTotal += amt;
+          }
+
           if (tx.type === "Loan received" || tx.type === "Loan repayment") {
             const lid = String(tx.loanId || "").trim().toUpperCase();
             if (lid) {
-              if (!loanMap.has(lid)) loanMap.set(lid, { startingLoan: 0, ratePreset: "none", rateValue: 0, extraReceived: 0, paidLoan: 0 });
+              if (!loanMap.has(lid)) {
+                loanMap.set(lid, {
+                  startingLoan: 0,
+                  ratePreset: "none",
+                  rateValue: 0,
+                  extraReceived: 0,
+                  paidLoan: 0
+                });
+              }
               const rec = loanMap.get(lid);
               if (tx.type === "Loan received") rec.extraReceived += amt;
               if (tx.type === "Loan repayment") rec.paidLoan += amt;
@@ -1013,15 +972,20 @@
         if (transactions.length - i > 10) break;
         const tx = transactions[i];
         const amt = Number(tx.amount) || 0;
+
         const li = document.createElement("li");
         li.className = "tx-item";
+
         const txCfg = Object.values(COUNTRY_CONFIG).find(c => c.currency === tx.currency);
         const sym = tx.currency === "NPR" ? "रु " : (txCfg ? txCfg.symbol : "€");
         const loanBadge = tx.loanId ? ` [${tx.loanId.toUpperCase()}]` : "";
         const countryTag = tx.country ? ` • ${tx.country}` : "";
 
         const leftDiv = document.createElement("div");
-        leftDiv.innerHTML = `<strong>${tx.description || tx.type}${loanBadge}</strong><div class="tx-meta">${tx.date} • ${tx.type} (${tx.account})${countryTag}</div>`;
+        leftDiv.innerHTML = `
+          <strong>${tx.description || tx.type}${loanBadge}</strong>
+          <div class="tx-meta">${tx.date} • ${tx.type} (${tx.account})${countryTag}</div>
+        `;
 
         const rightDiv = document.createElement("div");
         rightDiv.className = "tx-right";
@@ -1039,7 +1003,10 @@
         recentTxListEl.appendChild(li);
       }
 
-      let totalPrincipal = unlinkedLoanReceived, totalPaid = unlinkedLoanPaid, estMonthlyInterestSum = 0;
+      let totalPrincipal = unlinkedLoanReceived;
+      let totalPaid = unlinkedLoanPaid;
+      let estMonthlyInterestSum = 0;
+
       loanMap.forEach(rec => {
         const pTotal = rec.startingLoan + rec.extraReceived;
         const pDue = Math.max(0, pTotal - rec.paidLoan);
@@ -1057,6 +1024,7 @@
       greeceNprEquivalentEl.textContent = `≈ रु ${foreignInNpr.toLocaleString()} (दर: ${countryRate})`;
       document.getElementById("greeceIncome").textContent = cfg.symbol + fIncome.toLocaleString();
       document.getElementById("greeceExpense").textContent = cfg.symbol + fExpense.toLocaleString();
+
       document.getElementById("nepalBankBalance").textContent = "रु " + nBankBalance.toLocaleString();
       document.getElementById("emergencySaving").textContent = "रु " + emergencyTotal.toLocaleString();
       document.getElementById("savingsTotal").textContent = "रु " + savingsTotal.toLocaleString();
@@ -1064,13 +1032,162 @@
       document.getElementById("schoolFeeBalance").textContent = "रु " + schoolFeeBalance.toLocaleString();
       document.getElementById("schoolFeeDeposits").textContent = "रु " + schoolFeeDeposits.toLocaleString();
       document.getElementById("schoolFeePayments").textContent = "रु " + schoolFeePayments.toLocaleString();
+
       document.getElementById("dueLoan").textContent = "बाँकी साँवा: रु " + dueLoan.toLocaleString();
       document.getElementById("totalLoanTaken").textContent = "रु " + totalPrincipal.toLocaleString();
       document.getElementById("totalLoanPaid").textContent = "रु " + totalPaid.toLocaleString();
-      document.getElementById("estMonthlyInterest").textContent = "अनुमानित मासिक ब्याज: रु " + Math.round(estMonthlyInterestSum).toLocaleString();
+      document.getElementById("estMonthlyInterest").textContent =
+        "अनुमानित मासिक ब्याज: रु " + Math.round(estMonthlyInterestSum).toLocaleString();
     }
 
-    saveTxBtn.addEventListener("click", async function () {
+    function exportToCSV() {
+      if (!transactions || transactions.length === 0) {
+        alert("Export गर्नको लागि पहिले कम्तीमा एउटा कारोबार थप्नुहोस्।");
+        return;
+      }
+
+      const headers = [
+        "Transaction date",
+        "Transaction type",
+        "amount",
+        "account type",
+        "Description",
+        "Loan id",
+        "Currency",
+        "Country"
+      ];
+
+      const rows = transactions.map(tx => [
+        tx.date || "",
+        tx.type || "",
+        tx.amount ?? 0,
+        tx.account || "",
+        `"${String(tx.description || "").replace(/"/g, '""')}"`,
+        tx.loanId || "",
+        tx.currency || "",
+        tx.country || ""
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      const today = new Date().toISOString().split("T")[0];
+      link.href = url;
+      link.download = `my_finance_2026_${today}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function backupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        transactions: JSON.parse(localStorage.getItem(DATA_KEY)) || [],
+        loanAccounts: JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [],
+        loanMonths: JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {},
+        nepalBankOpening: Number(localStorage.getItem(BANK_OPENING_KEY)) || 0,
+        schoolFeeTransactions: JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [],
+        schoolFeeOpening: Number(localStorage.getItem(SCHOOL_FEE_OPENING_KEY)) || 0,
+        schoolFeeSchools: JSON.parse(localStorage.getItem(SCHOOL_FEE_SCHOOLS_KEY)) || [],
+        dailyWorkRecords: JSON.parse(localStorage.getItem(DAILY_WORK_KEY)) || [],
+        dailyWorkPayments: JSON.parse(localStorage.getItem(DAILY_WORK_PAYMENTS_KEY)) || [],
+        activeCountry: getActiveCountry(),
+        countryRates: getCountryRates()
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const today = new Date().toISOString().split("T")[0];
+      link.href = url;
+      link.download = `finance_backup_2026_${today}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    restoreJsonBtn.addEventListener("click", () => restoreFileInput.click());
+
+    restoreFileInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.transactions)) {
+            localStorage.setItem(DATA_KEY, JSON.stringify(parsed.transactions));
+          }
+          if (Array.isArray(parsed.loanAccounts)) {
+            localStorage.setItem(LOAN_ACC_KEY, JSON.stringify(parsed.loanAccounts));
+          }
+          if (parsed.loanMonths && typeof parsed.loanMonths === "object") {
+            localStorage.setItem(LOAN_MONTHS_KEY, JSON.stringify(parsed.loanMonths));
+          }
+          if (parsed.nepalBankOpening !== undefined) {
+            localStorage.setItem(BANK_OPENING_KEY, String(Number(parsed.nepalBankOpening) || 0));
+          }
+          if (Array.isArray(parsed.schoolFeeTransactions)) {
+            localStorage.setItem(SCHOOL_FEE_KEY, JSON.stringify(parsed.schoolFeeTransactions));
+          }
+          if (parsed.schoolFeeOpening !== undefined) {
+            localStorage.setItem(SCHOOL_FEE_OPENING_KEY, String(Number(parsed.schoolFeeOpening) || 0));
+          }
+          if (Array.isArray(parsed.schoolFeeSchools)) {
+            localStorage.setItem(SCHOOL_FEE_SCHOOLS_KEY, JSON.stringify(parsed.schoolFeeSchools));
+          }
+          if (Array.isArray(parsed.dailyWorkRecords)) {
+            localStorage.setItem(DAILY_WORK_KEY, JSON.stringify(parsed.dailyWorkRecords));
+          }
+          if (Array.isArray(parsed.dailyWorkPayments)) {
+            localStorage.setItem(DAILY_WORK_PAYMENTS_KEY, JSON.stringify(parsed.dailyWorkPayments));
+          }
+          if (parsed.countryRates && typeof parsed.countryRates === "object") {
+            localStorage.setItem(COUNTRY_RATES_KEY, JSON.stringify(parsed.countryRates));
+          }
+          if (parsed.activeCountry && COUNTRY_CONFIG[parsed.activeCountry]) {
+            localStorage.setItem(ACTIVE_COUNTRY_KEY, parsed.activeCountry);
+          }
+          syncActiveCountryUI();
+          renderDashboard();
+          alert("ब्याकअप सफलतापूर्वक रिस्टोर भयो।");
+        } catch (err) {
+          alert("सही JSON ब्याकअप फाइल छान्नुहोस्।");
+        }
+        restoreFileInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    resetAllBtn.addEventListener("click", function () {
+      const ok1 = confirm("के तपाईँ एपका सबै कारोबार, ऋण खाता र ब्यालेन्स मेटाउन चाहनुहुन्छ?");
+      if (!ok1) return;
+      const ok2 = confirm("पक्का हो? मेटाइएको डेटा ब्याकअप फाइल बिना फर्कँदैन।");
+      if (!ok2) return;
+
+      localStorage.removeItem(DATA_KEY);
+      localStorage.removeItem(LOAN_ACC_KEY);
+      localStorage.removeItem(LOAN_MONTHS_KEY);
+      localStorage.removeItem(BANK_OPENING_KEY);
+      localStorage.removeItem(SCHOOL_FEE_KEY);
+      localStorage.removeItem(SCHOOL_FEE_OPENING_KEY);
+      localStorage.removeItem(SCHOOL_FEE_SCHOOLS_KEY);
+      localStorage.removeItem(DAILY_WORK_KEY);
+      localStorage.removeItem(DAILY_WORK_PAYMENTS_KEY);
+      localStorage.removeItem(ACTIVE_COUNTRY_KEY);
+      localStorage.removeItem(COUNTRY_RATES_KEY);
+      transactions = [];
+      loanAccounts = [];
+      syncActiveCountryUI();
+      renderDashboard();
+      alert("सबै डेटा रिसेट भयो।");
+    });
+
+    saveTxBtn.addEventListener("click", function () {
       const date = txDateEl.value;
       const type = txTypeEl.value;
       const amount = Number(amountEl.value);
@@ -1078,107 +1195,162 @@
       const activeCountry = getActiveCountry();
       const cfg = COUNTRY_CONFIG[activeCountry];
 
-      if (!date || isNaN(amount) || amount <= 0) return alert("कृपया सही मिति र रकम राख्नुहोस्।");
+      if (!date || isNaN(amount) || amount <= 0) {
+        alert("कृपया सही मिति र रकम राख्नुहोस्।");
+        return;
+      }
 
       if (type === "Send money to Nepal") {
         const rate = Number(exchangeRateEl.value) || 0;
-        if (rate <= 0) return alert("कृपया सही एक्सचेन्ज दर राख्नुहोस्।");
+        if (rate <= 0) {
+          alert("कृपया सही एक्सचेन्ज दर (Rate) राख्नुहोस्।");
+          return;
+        }
         const nprDepositAmt = Math.round(amount * rate);
         const transferId = Date.now();
         const linkId = "tr_" + transferId;
         const baseDesc = description || `Send money to Nepal (${cfg.symbol.trim()}${amount} @ ${rate})`;
         const allocation = getNprAllocation(nprDepositAmt);
-        const linked = [
-          { id: transferId, linkId, date, currency: cfg.currency, country: activeCountry, type: "Send money to Nepal", account: "greece bank account", loanId: "", amount, description: baseDesc },
-          { id: transferId + 1, linkId, date, currency: "NPR", type: "Bank deposit", account: "Nepal bank account", loanId: "", amount: nprDepositAmt, description: `${baseDesc} (रु ${nprDepositAmt.toLocaleString()})` },
-          { id: transferId + 2, linkId, date, currency: "NPR", type: "Emergency saving", account: "Nepal bank account", loanId: "", amount: allocation.emergency, description: `${baseDesc} - Emergency 15%` },
-          { id: transferId + 3, linkId, date, currency: "NPR", type: "Savings", account: "Nepal bank account", loanId: "", amount: allocation.savings, description: `${baseDesc} - Savings 10%` },
-          { id: transferId + 4, linkId, date, currency: "NPR", type: "Loan repayment", account: "Nepal bank account", loanId: "L004", amount: allocation.loanL004, description: `${baseDesc} - Loan allocation` },
-          { id: transferId + 5, linkId, date, currency: "NPR", type: "Loan repayment", account: "Nepal bank account", loanId: "L005", amount: allocation.loanL005, description: `${baseDesc} - Loan allocation` },
-          { id: transferId + 6, linkId, date, currency: "NPR", type: "Bank withdrawal", account: "Nepal bank account", loanId: "", amount: allocation.schoolFee, description: `${baseDesc} - School fee fund` },
-          { id: transferId + 7, linkId, date, currency: "NPR", type: "Household expense", account: "Nepal bank account", loanId: "", amount: allocation.household, description: `${baseDesc} - Household 30%` }
-        ].filter(tx => tx.currency !== "NPR" || tx.amount > 0);
-
-        transactions.push(...linked);
-        for (const item of linked) await pushTxToSheet(item);
+        const linkedTransactions = [
+          {
+            id: transferId,
+            linkId,
+            date,
+            currency: cfg.currency,
+            country: activeCountry,
+            type: "Send money to Nepal",
+            account: "greece bank account",
+            loanId: "",
+            amount,
+            description: baseDesc
+          },
+          {
+            id: transferId + 1,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Bank deposit",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: nprDepositAmt,
+            description: `${baseDesc} (रु ${nprDepositAmt.toLocaleString()})`
+          },
+          {
+            id: transferId + 2,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Emergency saving",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.emergency,
+            description: `${baseDesc} - Emergency 15%`
+          },
+          {
+            id: transferId + 3,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Savings",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.savings,
+            description: `${baseDesc} - Savings 10%`
+          },
+          {
+            id: transferId + 4,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Loan repayment",
+            account: "Nepal bank account",
+            loanId: "L004",
+            amount: allocation.loanL004,
+            description: `${baseDesc} - Loan allocation`
+          },
+          {
+            id: transferId + 5,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Loan repayment",
+            account: "Nepal bank account",
+            loanId: "L005",
+            amount: allocation.loanL005,
+            description: `${baseDesc} - Loan allocation`
+          },
+          {
+            id: transferId + 6,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Bank withdrawal",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.schoolFee,
+            description: `${baseDesc} - School fee fund`
+          },
+          {
+            id: transferId + 7,
+            linkId,
+            date,
+            currency: "NPR",
+            type: "Household expense",
+            account: "Nepal bank account",
+            loanId: "",
+            amount: allocation.household,
+            description: `${baseDesc} - Household 30%`
+          }
+        ];
+        transactions.push(...linkedTransactions.filter(tx => tx.currency !== "NPR" || tx.amount > 0));
+        const schoolFeeTransactions = JSON.parse(localStorage.getItem(SCHOOL_FEE_KEY)) || [];
+        if (allocation.schoolFee > 0) {
+          schoolFeeTransactions.push({
+            id: transferId + 8,
+            linkId,
+            date,
+            type: "deposit",
+            amount: allocation.schoolFee,
+            description: `${baseDesc} - School fee 20%`
+          });
+        }
+        localStorage.setItem(SCHOOL_FEE_KEY, JSON.stringify(schoolFeeTransactions));
       } else {
         const currency = currencyEl.value;
         const account = accountTypeEl.value;
         const loanId = loanIdEl.value.trim().toUpperCase();
         const txCountry = currency === "NPR" ? "" : activeCountry;
-        const tx = { id: Date.now(), date, currency, country: txCountry, type, account, loanId, amount, description: description || type };
-        transactions.push(tx);
-        await pushTxToSheet(tx);
+
+        transactions.push({
+          id: Date.now(),
+          date,
+          currency,
+          country: txCountry,
+          type,
+          account,
+          loanId,
+          amount,
+          description: description || type
+        });
       }
 
-      saveLocalTx();
+      saveAll();
       renderDashboard();
+
       amountEl.value = "";
       descriptionEl.value = "";
       loanIdEl.value = "";
       updateNprPreview();
     });
 
-    function exportToCSV() {
-      if (!transactions.length) return alert("Export गर्नको लागि पहिले कारोबार थप्नुहोस्।");
-      const headers = ["Transaction date", "Transaction type", "amount", "account type", "Description", "Loan id", "Currency", "Country"];
-      const rows = transactions.map(tx => [tx.date || "", tx.type || "", tx.amount ?? 0, tx.account || "", `"${String(tx.description || "").replace(/"/g, '""')}"`, tx.loanId || "", tx.currency || "", tx.country || ""]);
-      const csv = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `my_finance_2026_${new Date().toISOString().split("T")[0]}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function backupJSON() {
-      const payload = { exportedAt: new Date().toISOString(), transactions, activeCountry: getActiveCountry(), countryRates: getCountryRates() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `finance_backup_2026_${new Date().toISOString().split("T")[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    restoreJsonBtn.addEventListener("click", () => restoreFileInput.click());
-    restoreFileInput.addEventListener("change", function () {
-      const file = this.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.transactions)) {
-            transactions = parsed.transactions;
-            saveLocalTx();
-          }
-          renderDashboard();
-          alert("ब्याकअप रिस्टोर भयो।");
-        } catch { alert("सही JSON फाइल छान्नुहोस्।"); }
-      };
-      reader.readAsText(file);
-    });
-
-    resetAllBtn.addEventListener("click", () => {
-      if (!confirm("सबै कारोबार मेटाउने हो?")) return;
-      transactions = [];
-      saveLocalTx();
-      renderDashboard();
-    });
-
     exportCsvBtn.addEventListener("click", exportToCSV);
     backupJsonBtn.addEventListener("click", backupJSON);
-    syncFormByType();
-
-    // सुरुमै सेसन छ कि छैन जाँच्ने
-    const existingSession = getSession();
-    if (existingSession && existingSession.phone && existingSession.session_token) {
-      enterApp(existingSession);
-    }
+    window.addEventListener("pageshow", () => {
+      syncActiveCountryUI();
+      renderDashboard();
+    });
+    renderDashboard();
   </script>
 </body>
 </html>
+ 
