@@ -71,6 +71,15 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-sec {
+      width: auto;
+      padding: 8px 12px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .status-msg { font-size: 12px; color: #0369a1; margin-top: 8px; min-height: 16px; }
     #historyList { list-style: none; padding: 0; margin: 0; }
     .history-item {
       display: flex;
@@ -96,7 +105,21 @@
   </style>
 </head>
 <body>
-  <script src="auth.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = "mero_session_v1";
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch (e) {}
+      if (!session || !session.phone) {
+        location.replace("./index.html");
+        return;
+      }
+      window.MERO_SESSION = session;
+    })();
+  </script>
+
   <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
   <h1>स्कूल फी खाता (NPR रु)</h1>
 
@@ -119,6 +142,8 @@
         <strong id="totalPayments" class="neg">रु 0</strong>
       </div>
     </div>
+    <button type="button" class="btn-sec" id="syncBtn">Sheet सिङ्क गर्नुहोस्</button>
+    <div class="status-msg" id="syncStatus"></div>
   </div>
 
   <div class="box">
@@ -184,12 +209,40 @@
   </div>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTNKhYRzUZRCIuQ5jy5PJHN7hOnGB8XyDrq6WLm2ix6vb8497Fb-XB49emffAcbEDlQ/exec";
+    const APP_NAME = "mero_finance";
+    const SESSION = window.MERO_SESSION;
+    const uid = SESSION && SESSION.phone ? String(SESSION.phone).trim() : "guest";
+
     const DATA_KEY = "school_fee_transactions_v1";
     const OPENING_KEY = "school_fee_opening_v1";
     const SCHOOLS_KEY = "school_fee_schools_v1";
-    let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
-    let schools = JSON.parse(localStorage.getItem(SCHOOLS_KEY)) || [];
+    const FINANCE_DATA_KEY = "my_finance_2026_v1";
 
+    const SCOPED_TX_KEY = `${APP_NAME}_${uid}_school_tx`;
+    const SCOPED_OPENING_KEY = `${APP_NAME}_${uid}_school_opening`;
+    const SCOPED_SCHOOLS_KEY = `${APP_NAME}_${uid}_school_list`;
+    const SCOPED_FINANCE_KEY = `${APP_NAME}_${uid}_tx`;
+
+    function readJson(scopedKey, legacyKey, fallback) {
+      const sRaw = localStorage.getItem(scopedKey);
+      if (sRaw !== null) {
+        try { return JSON.parse(sRaw); } catch { return fallback; }
+      }
+      if (legacyKey) {
+        const lRaw = localStorage.getItem(legacyKey);
+        if (lRaw !== null) {
+          try { return JSON.parse(lRaw); } catch { return fallback; }
+        }
+      }
+      return fallback;
+    }
+
+    let transactions = readJson(SCOPED_TX_KEY, DATA_KEY, []);
+    let schools = readJson(SCOPED_SCHOOLS_KEY, SCHOOLS_KEY, []);
+
+    const syncBtn = document.getElementById("syncBtn");
+    const syncStatusEl = document.getElementById("syncStatus");
     const openingInputEl = document.getElementById("openingInput");
     const dateInputEl = document.getElementById("dateInput");
     const typeInputEl = document.getElementById("typeInput");
@@ -205,8 +258,55 @@
 
     dateInputEl.value = new Date().toISOString().split("T")[0];
     feeMonthInputEl.value = dateInputEl.value.slice(0, 7);
-    openingInputEl.value = localStorage.getItem(OPENING_KEY) || "";
+    openingInputEl.value = localStorage.getItem(SCOPED_OPENING_KEY) ?? localStorage.getItem(OPENING_KEY) ?? "";
     paymentDetailsEl.hidden = typeInputEl.value !== "payment";
+
+    function setStatus(msg) {
+      syncStatusEl.textContent = msg || "";
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function pushTxToSheet(tx) {
+      try {
+        const res = await callApi({
+          action: "add_data",
+          phone: uid,
+          app_name: APP_NAME,
+          record: tx
+        });
+        setStatus(res && res.ok ? "Google Sheet मा सेभ भयो।" : "Sheet मा पठाउन सकिएन (लोकलमा सुरक्षित)।");
+      } catch (e) {
+        setStatus("अफलाइन/नेटवर्क त्रुटि (लोकलमा सुरक्षित)।");
+      }
+    }
+
+    async function syncFromSheet() {
+      try {
+        setStatus("Google Sheet बाट डेटा सिङ्क हुँदैछ...");
+        const data = await callApi({
+          action: "get_data",
+          phone: uid,
+          app_name: APP_NAME
+        });
+        if (data && data.ok && Array.isArray(data.records)) {
+          localStorage.setItem(SCOPED_FINANCE_KEY, JSON.stringify(data.records));
+          localStorage.setItem(FINANCE_DATA_KEY, JSON.stringify(data.records));
+          setStatus("Sheet सँग सिङ्क भयो (" + uid + ")।");
+        } else {
+          setStatus("लोकल डेटा देखाइँदैछ।");
+        }
+      } catch (e) {
+        setStatus("अफलाइन/लोकल डेटा देखाइँदैछ।");
+      }
+    }
 
     function renderSchools(selectedSchool = schoolInputEl.value) {
       schoolInputEl.replaceChildren();
@@ -238,162 +338,11 @@
       }
       schools.push(schoolName);
       localStorage.setItem(SCHOOLS_KEY, JSON.stringify(schools));
+      localStorage.setItem(SCOPED_SCHOOLS_KEY, JSON.stringify(schools));
       renderSchools(schoolName);
       schoolNameInputEl.value = "";
     });
 
     renderSchools();
 
-    typeInputEl.addEventListener("change", () => {
-      paymentDetailsEl.hidden = typeInputEl.value !== "payment";
-    });
-
-    function render() {
-      const opening = Number(localStorage.getItem(OPENING_KEY)) || 0;
-      let balance = opening;
-      let deposits = 0;
-      let payments = 0;
-      const entries = transactions.map(tx => {
-        const amount = Number(tx.amount) || 0;
-        if (tx.type === "deposit") {
-          balance += amount;
-          deposits += amount;
-        } else {
-          balance -= amount;
-          payments += amount;
-        }
-        return { ...tx, runningBalance: balance };
-      });
-
-      document.getElementById("balance").textContent = "रु " + balance.toLocaleString();
-      document.getElementById("openingBalance").textContent = "रु " + opening.toLocaleString();
-      document.getElementById("totalDeposits").textContent = "रु " + deposits.toLocaleString();
-      document.getElementById("totalPayments").textContent = "रु " + payments.toLocaleString();
-
-      historyListEl.replaceChildren();
-      daughterSummaryEl.replaceChildren();
-      ["Sarala Pun", "Gungun Pun"].forEach(child => {
-        const months = [...new Set(
-          transactions
-            .filter(tx => tx.type === "payment" && tx.child === child && tx.feeMonth)
-            .map(tx => tx.feeMonth)
-        )].sort().reverse();
-        const summary = document.createElement("p");
-        summary.className = "meta";
-        const name = document.createElement("strong");
-        name.textContent = child + ": ";
-        summary.append(name, document.createTextNode(months.length ? months.join(", ") : "अहिलेसम्म फी भुक्तानी रेकर्ड छैन"));
-        daughterSummaryEl.appendChild(summary);
-      });
-
-      if (entries.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "meta";
-        empty.textContent = "अहिलेसम्म कुनै स्कूल फी कारोबार छैन।";
-        historyListEl.appendChild(empty);
-        return;
-      }
-
-      entries.reverse().forEach(tx => {
-        const li = document.createElement("li");
-        li.className = "history-item";
-        const left = document.createElement("div");
-        const title = document.createElement("strong");
-        title.textContent = tx.description || (tx.type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको");
-        const detail = document.createElement("div");
-        detail.className = "meta";
-        const paymentInfo = tx.type === "payment"
-          ? ` • ${tx.child || "छोरी उल्लेख छैन"} • ${tx.school || "स्कूल उल्लेख छैन"} • फी महिना: ${tx.feeMonth || "महिना उल्लेख छैन"}`
-          : "";
-        detail.textContent = `${tx.date || ""} • ${tx.type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको"}${paymentInfo}`;
-        const running = document.createElement("div");
-        running.className = "meta";
-        running.textContent = "बाँकी ब्यालेन्स: रु " + tx.runningBalance.toLocaleString();
-        left.append(title, detail, running);
-
-        const right = document.createElement("div");
-        right.style.textAlign = "right";
-        const amount = document.createElement("strong");
-        amount.className = tx.type === "deposit" ? "pos" : "neg";
-        amount.textContent = `${tx.type === "deposit" ? "+" : "-"}रु ${Number(tx.amount).toLocaleString()}`;
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "del-btn";
-        deleteButton.textContent = "मेटाउनुहोस्";
-        deleteButton.addEventListener("click", () => {
-          if (tx.linkId) {
-            transactions = transactions.filter(item => item.linkId !== tx.linkId);
-            const financeTransactions = JSON.parse(localStorage.getItem("my_finance_2026_v1")) || [];
-            localStorage.setItem("my_finance_2026_v1", JSON.stringify(
-              financeTransactions.filter(item => item.linkId !== tx.linkId)
-            ));
-          } else {
-            transactions = transactions.filter(item => item.id !== tx.id);
-          }
-          save();
-          render();
-        });
-        right.append(amount, document.createElement("br"), deleteButton);
-        li.append(left, right);
-        historyListEl.appendChild(li);
-      });
-    }
-
-    function save() {
-      localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
-    }
-
-    document.getElementById("saveOpeningBtn").addEventListener("click", () => {
-      const value = Number(openingInputEl.value);
-      if (!Number.isFinite(value) || value < 0) {
-        alert("कृपया सही सुरुवाती रकम राख्नुहोस्।");
-        return;
-      }
-      localStorage.setItem(OPENING_KEY, String(value));
-      render();
-      alert("सुरुको मौज्दात सेभ भयो।");
-    });
-
-    document.getElementById("addTransactionBtn").addEventListener("click", () => {
-      const date = dateInputEl.value;
-      const amount = Number(amountInputEl.value);
-      if (!date || !Number.isFinite(amount) || amount <= 0) {
-        alert("कृपया सही मिति र रकम राख्नुहोस्।");
-        return;
-      }
-
-      const type = typeInputEl.value;
-      const feeMonth = feeMonthInputEl.value;
-      if (type === "payment" && (!feeMonth || !schoolInputEl.value)) {
-        alert(!schoolInputEl.value ? "कृपया स्कूल छान्नुहोस् वा नयाँ स्कूल थप्नुहोस्।" : "कृपया कुन महिनाको फी तिरेको हो छान्नुहोस्।");
-        return;
-      }
-      const note = noteInputEl.value.trim();
-      transactions.push({
-        id: Date.now(),
-        date,
-        type,
-        child: type === "payment" ? childInputEl.value : "",
-        school: type === "payment" ? schoolInputEl.value : "",
-        feeMonth: type === "payment" ? feeMonth : "",
-        amount,
-        description: note || (type === "deposit" ? "खातामा जम्मा" : "स्कूल फी तिरेको")
-      });
-      save();
-      render();
-      noteInputEl.value = "";
-      amountInputEl.value = "";
-    });
-
-    window.addEventListener("pageshow", () => {
-      transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
-      schools = JSON.parse(localStorage.getItem(SCHOOLS_KEY)) || [];
-      renderSchools(schoolInputEl.value);
-      openingInputEl.value = localStorage.getItem(OPENING_KEY) || "";
-      render();
-    });
-
-    render();
-  </script>
-</body>
-</html>
+    typeInputEl.addEvent
