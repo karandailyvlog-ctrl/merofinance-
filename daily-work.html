@@ -21,6 +21,8 @@
     label { display:block; margin-top:10px; margin-bottom:4px; font-size:13px; font-weight:700; }
     input, select { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; background:#fff; }
     .btn-save { width:100%; margin-top:14px; padding:12px; border:none; border-radius:8px; background:var(--green); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .btn-sec { padding:8px 12px; background:#e0f2fe; color:#0369a1; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; margin-top:10px; }
+    .status-msg { font-size:12px; color:#0369a1; margin-top:8px; min-height:16px; }
     .stat-card { background:#f8fafc; border-radius:10px; padding:10px; text-align:center; }
     .stat-card span { display:block; color:var(--muted); font-size:11px; }
     .stat-card strong { font-size:16px; }
@@ -35,7 +37,21 @@
   </style>
 </head>
 <body>
-  <script src="auth.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = "mero_session_v1";
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch (e) {}
+      if (!session || !session.phone) {
+        location.replace("./index.html");
+        return;
+      }
+      window.MERO_SESSION = session;
+    })();
+  </script>
+
   <a class="back-link" href="index.html">← ड्यासबोर्डमा फर्कनुहोस्</a>
   <h1>दैनिक काम र मेहनताना</h1>
 
@@ -45,6 +61,8 @@
       <div class="stat-card"><span>कुल मेहनताना</span><strong id="totalEarnings" class="green">€0</strong></div>
       <div class="stat-card"><span>बाँकी रकम</span><strong id="totalRemaining" class="red">€0</strong></div>
     </div>
+    <button type="button" class="btn-sec" id="syncBtn">Sheet सिङ्क गर्नुहोस्</button>
+    <div class="status-msg" id="syncStatus"></div>
   </div>
 
   <div class="box">
@@ -215,12 +233,23 @@
   </div>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTNKhYRzUZRCIuQ5jy5PJHN7hOnGB8XyDrq6WLm2ix6vb8497Fb-XB49emffAcbEDlQ/exec";
+    const APP_NAME = "mero_finance";
+    const SESSION = window.MERO_SESSION;
+    const uid = SESSION && SESSION.phone ? String(SESSION.phone).trim() : "guest";
+
     const DATA_KEY = "daily_work_records_v1";
     const PAYMENTS_KEY = "daily_work_payments_v1";
     const FINANCE_DATA_KEY = "my_finance_2026_v1";
-    let records = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
-    let payments = JSON.parse(localStorage.getItem(PAYMENTS_KEY)) || [];
+    const SCOPED_FINANCE_KEY = `${APP_NAME}_${uid}_tx`;
+    const SCOPED_RECORDS_KEY = `${APP_NAME}_${uid}_work_records`;
+    const SCOPED_PAYMENTS_KEY = `${APP_NAME}_${uid}_work_payments`;
 
+    let records = JSON.parse(localStorage.getItem(SCOPED_RECORDS_KEY) || localStorage.getItem(DATA_KEY) || "[]");
+    let payments = JSON.parse(localStorage.getItem(SCOPED_PAYMENTS_KEY) || localStorage.getItem(PAYMENTS_KEY) || "[]");
+
+    const syncBtn = document.getElementById("syncBtn");
+    const syncStatusEl = document.getElementById("syncStatus");
     const workDateEl = document.getElementById("workDate");
     const bossNameEl = document.getElementById("bossName");
     const workHoursEl = document.getElementById("workHours");
@@ -246,6 +275,58 @@
     paymentDateEl.value = "";
     bossPaymentDateEl.value = new Date().toISOString().split("T")[0];
 
+    function setStatus(msg) {
+      syncStatusEl.textContent = msg || "";
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function pushFinanceTxToSheet(tx) {
+      try {
+        await callApi({
+          action: "add_data",
+          phone: uid,
+          app_name: APP_NAME,
+          record: tx
+        });
+      } catch (_) {}
+    }
+
+    function saveFinanceTxList(list) {
+      localStorage.setItem(FINANCE_DATA_KEY, JSON.stringify(list));
+      localStorage.setItem(SCOPED_FINANCE_KEY, JSON.stringify(list));
+    }
+
+    function getFinanceTxList() {
+      return JSON.parse(localStorage.getItem(SCOPED_FINANCE_KEY) || localStorage.getItem(FINANCE_DATA_KEY) || "[]");
+    }
+
+    async function syncFromSheet() {
+      try {
+        setStatus("Google Sheet बाट डेटा सिङ्क हुँदैछ...");
+        const data = await callApi({
+          action: "get_data",
+          phone: uid,
+          app_name: APP_NAME
+        });
+        if (data && data.ok && Array.isArray(data.records)) {
+          saveFinanceTxList(data.records);
+          setStatus("Sheet सँग सिङ्क भयो (" + uid + ")।");
+        } else {
+          setStatus("लोकल डेटा देखाइँदैछ।");
+        }
+      } catch (e) {
+        setStatus("अफलाइन/लोकल डेटा देखाइँदैछ।");
+      }
+    }
+
     function escapeText(value) {
       const span = document.createElement("span");
       span.textContent = value == null ? "" : String(value);
@@ -254,10 +335,12 @@
 
     function save() {
       localStorage.setItem(DATA_KEY, JSON.stringify(records));
+      localStorage.setItem(SCOPED_RECORDS_KEY, JSON.stringify(records));
     }
 
     function savePayments() {
       localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments));
+      localStorage.setItem(SCOPED_PAYMENTS_KEY, JSON.stringify(payments));
     }
 
     function bossKey(name) {
@@ -461,7 +544,9 @@
       document.getElementById("totalRemaining").textContent = "€" + (totalEarnings - totalReceived).toLocaleString();
     }
 
-    document.getElementById("addWorkBtn").addEventListener("click", function () {
+    syncBtn.addEventListener("click", syncFromSheet);
+
+    document.getElementById("addWorkBtn").addEventListener("click", async function () {
       const workDate = workDateEl.value;
       const bossName = bossNameEl.value.trim();
       const workHours = Number(workHoursEl.value) || 0;
@@ -503,20 +588,23 @@
       };
       records.push(record);
       if (paymentReceived > 0) {
-        const transactions = JSON.parse(localStorage.getItem(FINANCE_DATA_KEY)) || [];
-        transactions.push({
+        const transactions = getFinanceTxList();
+        const tx = {
           id: record.id,
           linkId: `daily_work_${record.id}`,
           dailyWorkRecordId: record.id,
           date: paymentDate || workDate,
           currency: "Euro",
+          country: "Greece",
           type: "income",
           account: "greece bank account",
           loanId: "",
           amount: paymentReceived,
           description: "Daily work payment"
-        });
-        localStorage.setItem(FINANCE_DATA_KEY, JSON.stringify(transactions));
+        };
+        transactions.push(tx);
+        saveFinanceTxList(transactions);
+        await pushFinanceTxToSheet(tx);
       }
       save();
       populateMonths();
@@ -534,7 +622,7 @@
       populatePaymentBosses();
     });
 
-    document.getElementById("addBossPaymentBtn").addEventListener("click", function () {
+    document.getElementById("addBossPaymentBtn").addEventListener("click", async function () {
       const selectedBossKey = paymentBossEl.value;
       const bossName = records.find(record => bossKey(record.bossName) === selectedBossKey)?.bossName?.trim();
       const amount = Number(bossPaymentAmountEl.value);
@@ -560,20 +648,23 @@
         timestamp: new Date().toISOString()
       };
       payments.push(payment);
-      const transactions = JSON.parse(localStorage.getItem(FINANCE_DATA_KEY)) || [];
-      transactions.push({
+      const transactions = getFinanceTxList();
+      const tx = {
         id: payment.id,
         linkId: `daily_work_payment_${payment.id}`,
         dailyWorkPaymentId: payment.id,
         date,
         currency: "Euro",
+        country: "Greece",
         type: "income",
         account: "greece bank account",
         loanId: "",
         amount,
         description: "Daily work payment"
-      });
-      localStorage.setItem(FINANCE_DATA_KEY, JSON.stringify(transactions));
+      };
+      transactions.push(tx);
+      saveFinanceTxList(transactions);
+      await pushFinanceTxToSheet(tx);
       savePayments();
       bossPaymentAmountEl.value = "";
       populatePaymentBosses();
@@ -586,10 +677,10 @@
       if (!button) return;
       const id = Number(button.dataset.id);
       if (!confirm("यो दैनिक काम रेकर्ड मेटाउने हो?")) return;
-      const transactions = JSON.parse(localStorage.getItem(FINANCE_DATA_KEY)) || [];
-      localStorage.setItem(FINANCE_DATA_KEY, JSON.stringify(
+      const transactions = getFinanceTxList();
+      saveFinanceTxList(
         transactions.filter(transaction => transaction.dailyWorkRecordId !== id)
-      ));
+      );
       records = records.filter(record => record.id !== id);
       save();
       populateMonths();
@@ -602,10 +693,10 @@
       const id = Number(button.dataset.paymentId);
       if (!confirm("यो भुक्तानी रेकर्ड मेटाउने हो?")) return;
       payments = payments.filter(payment => payment.id !== id);
-      const transactions = JSON.parse(localStorage.getItem(FINANCE_DATA_KEY)) || [];
-      localStorage.setItem(FINANCE_DATA_KEY, JSON.stringify(
+      const transactions = getFinanceTxList();
+      saveFinanceTxList(
         transactions.filter(transaction => transaction.dailyWorkPaymentId !== id)
-      ));
+      );
       savePayments();
       populatePaymentBosses();
       populateMonths();
@@ -618,8 +709,8 @@
     overtimeHoursEl.addEventListener("change", updatePayPreview);
     dailyWageEl.addEventListener("change", updatePayPreview);
     window.addEventListener("pageshow", function () {
-      records = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
-      payments = JSON.parse(localStorage.getItem(PAYMENTS_KEY)) || [];
+      records = JSON.parse(localStorage.getItem(SCOPED_RECORDS_KEY) || localStorage.getItem(DATA_KEY) || "[]");
+      payments = JSON.parse(localStorage.getItem(SCOPED_PAYMENTS_KEY) || localStorage.getItem(PAYMENTS_KEY) || "[]");
       populateMonths();
       populatePaymentBosses();
       updatePayPreview();
@@ -628,7 +719,9 @@
 
     populateMonths();
     populatePaymentBosses();
+    updatePayPreview();
     render();
+    syncFromSheet();
   </script>
 </body>
 </html>
