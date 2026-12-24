@@ -64,6 +64,18 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-sec {
+      padding: 8px 12px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .status-msg { font-size: 12px; color: #0369a1; margin-bottom: 10px; min-height: 16px; }
     .loan-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -161,12 +173,24 @@
   </style>
 </head>
 <body>
-  <script src="auth.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = "mero_session_v1";
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch (e) {}
+      if (!session || !session.phone) {
+        location.replace("./index.html");
+        return;
+      }
+      window.MERO_SESSION = session;
+    })();
+  </script>
 
   <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
   <h1>ऋण खाता र ब्याज विवरण (NPR रु)</h1>
 
-  <!-- नयाँ ऋण खाता खोल्ने -->
   <div class="box">
     <h2 id="loanFormTitle" style="margin:0 0 8px 0; font-size:17px;">नयाँ ऋण खाता थप्नुहोस्</h2>
 
@@ -207,7 +231,6 @@
     <button type="button" class="btn-orange" id="addLoanAccBtn">ऋण खाता सेभ गर्नुहोस्</button>
   </div>
 
-  <!-- ऋण भुक्तानी वा थप ऋण -->
   <div class="box">
     <h2 style="margin:0 0 8px 0; font-size:17px;">ऋण कारोबार (थप ऋण वा भुक्तानी)</h2>
 
@@ -242,22 +265,47 @@
     <button type="button" class="btn-orange" id="addLoanTxBtn">ऋण कारोबार सेभ गर्नुहोस्</button>
   </div>
 
-  <!-- ऋण रिपोर्ट सूची -->
   <div class="box">
     <h2 style="margin:0 0 10px 0; font-size:17px;">ऋण र ब्याज रिपोर्ट</h2>
+    <button type="button" class="btn-sec" id="syncBtn">Sheet सिङ्क गर्नुहोस्</button>
+    <div class="status-msg" id="syncStatus"></div>
     <div id="loanReportList"></div>
   </div>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTNKhYRzUZRCIuQ5jy5PJHN7hOnGB8XyDrq6WLm2ix6vb8497Fb-XB49emffAcbEDlQ/exec";
+    const APP_NAME = "mero_finance";
+    const SESSION = window.MERO_SESSION;
+    const uid = SESSION && SESSION.phone ? String(SESSION.phone).trim() : "guest";
+
     const DATA_KEY = "my_finance_2026_v1";
     const LOAN_ACC_KEY = "loan_accounts_2026_v1";
     const LOAN_MONTHS_KEY = "loan_months_2026_v1";
+    const SCOPED_TX_KEY = `${APP_NAME}_${uid}_tx`;
+    const SCOPED_LOANS_KEY = `${APP_NAME}_${uid}_loans`;
+    const SCOPED_MONTHS_KEY = `${APP_NAME}_${uid}_loan_months`;
 
-    let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
-    let loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
-    let loanMonthsMap = JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {};
+    function readJson(scopedKey, legacyKey, fallback) {
+      const sRaw = localStorage.getItem(scopedKey);
+      if (sRaw !== null) {
+        try { return JSON.parse(sRaw); } catch { return fallback; }
+      }
+      if (legacyKey) {
+        const lRaw = localStorage.getItem(legacyKey);
+        if (lRaw !== null) {
+          try { return JSON.parse(lRaw); } catch { return fallback; }
+        }
+      }
+      return fallback;
+    }
+
+    let transactions = readJson(SCOPED_TX_KEY, DATA_KEY, []);
+    let loanAccounts = readJson(SCOPED_LOANS_KEY, LOAN_ACC_KEY, []);
+    let loanMonthsMap = readJson(SCOPED_MONTHS_KEY, LOAN_MONTHS_KEY, {});
     let editingLoanId = null;
 
+    const syncBtn = document.getElementById("syncBtn");
+    const syncStatusEl = document.getElementById("syncStatus");
     const loanIdInputEl = document.getElementById("loanIdInput");
     const senderInputEl = document.getElementById("senderInput");
     const startLoanInputEl = document.getElementById("startLoanInput");
@@ -277,6 +325,68 @@
     const loanFormTitleEl = document.getElementById("loanFormTitle");
 
     txLoanDateEl.value = new Date().toISOString().split("T")[0];
+
+    function setStatus(msg) {
+      syncStatusEl.textContent = msg || "";
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function normalizeRecord(rec) {
+      return {
+        id: rec.id || Date.now() + Math.random(),
+        date: rec.date || rec.date_ad || "",
+        currency: rec.currency || "NPR",
+        country: rec.country || "",
+        type: rec.type || rec.transaction_type || "Loan repayment",
+        account: rec.account || rec.account_type || "Nepal bank account",
+        loanId: rec.loanId || rec.loan_id || "",
+        amount: Number(rec.amount) || 0,
+        description: rec.description || rec.type || rec.transaction_type || ""
+      };
+    }
+
+    async function syncFromSheet() {
+      try {
+        setStatus("Google Sheet बाट डेटा सिङ्क हुँदैछ...");
+        const data = await callApi({
+          action: "get_data",
+          phone: uid,
+          app_name: APP_NAME
+        });
+        if (data && data.ok && Array.isArray(data.records)) {
+          transactions = data.records.map(normalizeRecord);
+          saveTx();
+          setStatus("Sheet सँग सिङ्क भयो (" + uid + ")।");
+          renderLoanReport();
+        } else {
+          setStatus("लोकल डेटा देखाइँदैछ।");
+        }
+      } catch (e) {
+        setStatus("अफलाइन/लोकल डेटा देखाइँदैछ।");
+      }
+    }
+
+    async function pushTxToSheet(tx) {
+      try {
+        const res = await callApi({
+          action: "add_data",
+          phone: uid,
+          app_name: APP_NAME,
+          record: tx
+        });
+        setStatus(res && res.ok ? "Google Sheet मा सेभ भयो।" : "Sheet मा पठाउन सकिएन (लोकलमा सुरक्षित)।");
+      } catch (e) {
+        setStatus("अफलाइन/नेटवर्क त्रुटि (लोकलमा सुरक्षित)।");
+      }
+    }
 
     function applyPresetUI(presetVal, existingVal) {
       if (presetVal === "none") {
@@ -312,14 +422,17 @@
 
     function saveLoans() {
       localStorage.setItem(LOAN_ACC_KEY, JSON.stringify(loanAccounts));
+      localStorage.setItem(SCOPED_LOANS_KEY, JSON.stringify(loanAccounts));
     }
 
     function saveTx() {
       localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+      localStorage.setItem(SCOPED_TX_KEY, JSON.stringify(transactions));
     }
 
     function saveMonths() {
       localStorage.setItem(LOAN_MONTHS_KEY, JSON.stringify(loanMonthsMap));
+      localStorage.setItem(SCOPED_MONTHS_KEY, JSON.stringify(loanMonthsMap));
     }
 
     function getRateConfig(acc) {
@@ -356,7 +469,8 @@
       const map = new Map();
 
       loanAccounts.forEach(acc => {
-        const key = acc.loanId.toUpperCase();
+        const key = String(acc.loanId || "").trim().toUpperCase();
+        if (!key) return;
         map.set(key, {
           loanId: key,
           sender: acc.sender || "अज्ञात",
@@ -485,7 +599,7 @@
           const type = confirm("OK = ऋण तिरेको (Loan repayment), Cancel = ऋण थप लिएको (Loan received)")
             ? "Loan repayment"
             : "Loan received";
-          const description = prompt("विवरण:", tx.description || "") ;
+          const description = prompt("विवरण:", tx.description || "");
           if (description === null) return;
 
           tx.date = date;
@@ -528,6 +642,8 @@
         });
       });
     }
+
+    syncBtn.addEventListener("click", syncFromSheet);
 
     addLoanAccBtn.addEventListener("click", function () {
       const loanId = loanIdInputEl.value.trim().toUpperCase();
@@ -585,7 +701,7 @@
         return;
       }
 
-      const existingIdx = loanAccounts.findIndex(a => a.loanId.toUpperCase() === loanId);
+      const existingIdx = loanAccounts.findIndex(a => String(a.loanId || "").toUpperCase() === loanId);
       const newObj = {
         loanId,
         sender: sender || (existingIdx >= 0 ? loanAccounts[existingIdx].sender : loanId),
@@ -609,45 +725,7 @@
       applyPresetUI(ratePresetInputEl.value);
     });
 
-    addLoanTxBtn.addEventListener("click", function () {
+    addLoanTxBtn.addEventListener("click", async function () {
       const loanId = txLoanIdEl.value.trim().toUpperCase();
       const type = txLoanTypeEl.value;
-      const date = txLoanDateEl.value;
-      const amount = Number(txLoanAmtEl.value);
-      const note = txLoanNoteEl.value.trim();
-
-      if (!loanId || !date || isNaN(amount) || amount <= 0) {
-        alert("कृपया Loan ID, मिति र सही रकम राख्नुहोस्।");
-        return;
-      }
-
-      transactions.push({
-        id: Date.now(),
-        date,
-        currency: "NPR",
-        type,
-        account: "Nepal bank account",
-        loanId,
-        amount,
-        description: note || `${loanId} ${type}`
-      });
-
-      saveTx();
-      renderLoanReport();
-
-      txLoanIdEl.value = "";
-      txLoanAmtEl.value = "";
-      txLoanNoteEl.value = "";
-    });
-
-    window.addEventListener("pageshow", () => {
-      transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
-      loanAccounts = JSON.parse(localStorage.getItem(LOAN_ACC_KEY)) || [];
-      loanMonthsMap = JSON.parse(localStorage.getItem(LOAN_MONTHS_KEY)) || {};
-      renderLoanReport();
-    });
-
-    renderLoanReport();
-  </script>
-</body>
-</html>
+      const
