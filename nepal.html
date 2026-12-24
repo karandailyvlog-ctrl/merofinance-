@@ -83,6 +83,18 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-sec {
+      padding: 8px 12px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .status-msg { font-size: 12px; color: #0369a1; margin-top: 8px; min-height: 16px; }
     #historyList { list-style: none; padding: 0; margin: 0; }
     .history-item {
       display: flex;
@@ -109,7 +121,20 @@
   </style>
 </head>
 <body>
-  <script src="auth.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = "mero_session_v1";
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch (e) {}
+      if (!session || !session.phone) {
+        location.replace("./index.html");
+        return;
+      }
+      window.MERO_SESSION = session;
+    })();
+  </script>
 
   <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
   <h1>नेपाल बैंक र बचत (NPR रु)</h1>
@@ -137,6 +162,8 @@
         <strong id="nExpense" class="neg">रु 0</strong>
       </div>
     </div>
+    <button type="button" class="btn-sec" id="syncBtn">Sheet सिङ्क गर्नुहोस्</button>
+    <div class="status-msg" id="syncStatus"></div>
   </div>
 
   <!-- सुरुको मौज्दात (Opening Balance) -->
@@ -185,12 +212,17 @@
   </div>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTNKhYRzUZRCIuQ5jy5PJHN7hOnGB8XyDrq6WLm2ix6vb8497Fb-XB49emffAcbEDlQ/exec";
+    const APP_NAME = "mero_finance";
     const DATA_KEY = "my_finance_2026_v1";
     const BANK_OPENING_KEY = "nepal_bank_opening_v1";
+    const SESSION = window.MERO_SESSION;
 
     let transactions = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
     const openingInputEl = document.getElementById("openingInput");
     const saveOpeningBtn = document.getElementById("saveOpeningBtn");
+    const syncBtn = document.getElementById("syncBtn");
+    const syncStatusEl = document.getElementById("syncStatus");
     const nDateEl = document.getElementById("nDate");
     const nTypeEl = document.getElementById("nType");
     const nAccountEl = document.getElementById("nAccount");
@@ -202,12 +234,61 @@
     nDateEl.value = new Date().toISOString().split("T")[0];
     openingInputEl.value = localStorage.getItem(BANK_OPENING_KEY) || "";
 
+    function setStatus(msg) {
+      syncStatusEl.textContent = msg || "";
+    }
+
+    function normalizeRecord(rec) {
+      return {
+        id: rec.id || Date.now() + Math.random(),
+        date: rec.date || rec.date_ad || "",
+        currency: rec.currency || "NPR",
+        country: rec.country || "",
+        type: rec.type || rec.transaction_type || "Bank deposit",
+        account: rec.account || rec.account_type || "Nepal bank account",
+        loanId: rec.loanId || rec.loan_id || "",
+        amount: Number(rec.amount) || 0,
+        description: rec.description || rec.type || rec.transaction_type || "",
+        linkId: rec.linkId || ""
+      };
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function syncFromSheet() {
+      try {
+        setStatus("Google Sheet बाट डेटा तानिँदैछ...");
+        const data = await callApi({
+          action: "get_data",
+          phone: String(SESSION.phone).trim(),
+          app_name: APP_NAME
+        });
+        if (data && data.ok && Array.isArray(data.records)) {
+          transactions = data.records.map(normalizeRecord);
+          saveAll();
+          setStatus("Sheet सँग सिङ्क भयो (" + SESSION.phone + ")।");
+          renderNepal();
+        } else {
+          setStatus("लोकल डेटा देखाइँदैछ।");
+        }
+      } catch (e) {
+        setStatus("अफलाइन/लोकल डेटा देखाइँदैछ।");
+      }
+    }
+
     function saveAll() {
       localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
     }
 
     function deleteTx(id) {
-      const target = transactions.find(t => t.id === id);
+      const target = transactions.find(t => String(t.id) === String(id));
       if (target && target.linkId) {
         transactions = transactions.filter(t => t.linkId !== target.linkId);
         const schoolFeeTransactions = JSON.parse(localStorage.getItem("school_fee_transactions_v1")) || [];
@@ -215,9 +296,10 @@
           schoolFeeTransactions.filter(tx => tx.linkId !== target.linkId)
         ));
       } else {
-        transactions = transactions.filter(t => t.id !== id);
+        transactions = transactions.filter(t => String(t.id) !== String(id));
       }
       saveAll();
+      setStatus("लोकल सूचीबाट हटाइयो।");
       renderNepal();
     }
 
@@ -311,7 +393,9 @@
       alert("Opening Balance सेभ भयो।");
     });
 
-    addNepalBtn.addEventListener("click", function () {
+    syncBtn.addEventListener("click", syncFromSheet);
+
+    addNepalBtn.addEventListener("click", async function () {
       const date = nDateEl.value;
       const type = nTypeEl.value;
       const account = nAccountEl.value;
@@ -323,7 +407,7 @@
         return;
       }
 
-      transactions.push({
+      const record = {
         id: Date.now(),
         date,
         currency: "NPR",
@@ -332,13 +416,27 @@
         loanId: "",
         amount,
         description: note || type
-      });
+      };
 
+      transactions.push(record);
       saveAll();
       renderNepal();
 
       nNoteEl.value = "";
       nAmountEl.value = "";
+
+      try {
+        setStatus("Google Sheet मा सेभ हुँदैछ...");
+        const res = await callApi({
+          action: "add_data",
+          phone: String(SESSION.phone).trim(),
+          app_name: APP_NAME,
+          record
+        });
+        setStatus(res && res.ok ? "Google Sheet मा सेभ भयो।" : "Sheet मा पठाउन सकिएन (लोकलमा सुरक्षित)।");
+      } catch (e) {
+        setStatus("अफलाइन/नेटवर्क त्रुटि (लोकलमा सुरक्षित)।");
+      }
     });
 
     window.addEventListener("pageshow", () => {
@@ -348,6 +446,7 @@
     });
 
     renderNepal();
+    syncFromSheet();
   </script>
 </body>
 </html>
