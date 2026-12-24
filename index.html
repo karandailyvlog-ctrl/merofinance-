@@ -564,8 +564,8 @@
   </div>
 
   <script>
-    // यहाँ आफ्नो Google Apps Script Web App URL राख्नुहोस्
-    const SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+    // तपाईंको Google Apps Script Web App URL
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTNKhYRzUZRCIuQ5jy5PJHN7hOnGB8XyDrq6WLm2ix6vb8497Fb-XB49emffAcbEDlQ/exec";
     const APP_NAME = "mero_finance";
 
     const SESSION_KEY = "mero_session_v1";
@@ -589,12 +589,19 @@
       if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_APPS_SCRIPT_WEB_APP_URL_HERE")) {
         return { ok: false, message: "कृपया कोडमा Apps Script Web App URL राख्नुहोस्।" };
       }
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.message && json.error) json.message = json.error;
+        if (json.ok && !json.message) json.message = "सफल भयो।";
+        return json;
+      } catch (err) {
+        return { ok: false, message: "सर्भरसँग जोडिन समस्या भयो: " + err.message };
+      }
     }
 
     // Auth UI
@@ -616,7 +623,7 @@
     });
 
     function setAuthMsg(text, ok) {
-      authMsgEl.textContent = text;
+      authMsgEl.textContent = text || "";
       authMsgEl.style.color = ok ? "#15803d" : "#b91c1c";
     }
 
@@ -624,7 +631,7 @@
       setSession(session);
       authGateEl.classList.add("hidden");
       appShellEl.classList.remove("hidden");
-      userSessionInfoEl.textContent = `${session.name || "प्रयोगकर्ता"} (${session.phone}) • म्याद: ${session.subscription_end || "-"}`;
+      userSessionInfoEl.textContent = `${session.name || "प्रयोगकर्ता"} (${session.phone}) • प्लान: ${session.plan_type || "1y"}`;
       syncActiveCountryUI();
       await syncFromSheet();
       renderDashboard();
@@ -634,13 +641,12 @@
       const name = document.getElementById("actName").value.trim();
       const phone = document.getElementById("actPhone").value.trim();
       const code = document.getElementById("actCode").value.trim();
-      const newPassword = document.getElementById("actPass").value.trim();
+      const password = document.getElementById("actPass").value.trim();
       setAuthMsg("जाँच हुँदैछ...", true);
-      const r = await callBackend({ action: "activate_or_reset", name, phone, code, newPassword });
+      const r = await callBackend({ action: "activate", name, phone, code, password });
       setAuthMsg(r.message, r.ok);
       if (r.ok) {
-        const loginRes = await callBackend({ action: "login", phone, password: newPassword });
-        if (loginRes.ok) await enterApp(loginRes);
+        await enterApp(r);
       }
     });
 
@@ -867,23 +873,24 @@
 
     async function syncFromSheet() {
       const s = getSession();
-      if (!s || !s.phone || !s.session_token) return;
+      if (!s || !s.phone) return;
       try {
         const res = await callBackend({
           action: "get_data",
           phone: s.phone,
-          session_token: s.session_token,
           app_name: APP_NAME
         });
-        if (res.ok && Array.isArray(res.data)) {
-          transactions = res.data.map(row => ({
+        const list = res.records || res.data;
+        if (res.ok && Array.isArray(list)) {
+          transactions = list.map(row => ({
             id: row.id || Date.now(),
-            date: row.date_ad || "",
+            date: row.date || row.date_ad || "",
             date_bs: row.date_bs || "",
-            type: row.transaction_type || "income",
+            type: row.type || row.transaction_type || "income",
             currency: row.currency || "NPR",
-            account: row.account_type || "Nepal bank account",
-            loanId: row.loan_id || "",
+            account: row.account || row.account_type || "Nepal bank account",
+            country: row.country || "",
+            loanId: row.loanId || row.loan_id || "",
             amount: Number(row.amount) || 0,
             description: row.description || ""
           }));
@@ -894,22 +901,13 @@
 
     async function pushTxToSheet(tx) {
       const s = getSession();
-      if (!s || !s.phone || !s.session_token) return;
+      if (!s || !s.phone) return;
       try {
         await callBackend({
           action: "add_data",
           phone: s.phone,
-          session_token: s.session_token,
           app_name: APP_NAME,
-          date_ad: tx.date,
-          date_bs: tx.date_bs || "",
-          transaction_type: tx.type,
-          category: tx.country || tx.type,
-          amount: tx.amount,
-          currency: tx.currency,
-          account_type: tx.account,
-          loan_id: tx.loanId || "",
-          description: tx.description || ""
+          record: tx
         });
       } catch (_) {}
     }
@@ -1176,7 +1174,7 @@
 
     // सुरुमै सेसन छ कि छैन जाँच्ने
     const existingSession = getSession();
-    if (existingSession && existingSession.phone && existingSession.session_token) {
+    if (existingSession && existingSession.phone) {
       enterApp(existingSession);
     }
   </script>
