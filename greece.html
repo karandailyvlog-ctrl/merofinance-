@@ -20,10 +20,24 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
     .num { text-align: right; font-weight: 700; white-space: nowrap; }
+    .status-msg { font-size: 12px; color: #0369a1; margin-top: 8px; min-height: 16px; }
   </style>
 </head>
 <body>
-  <script src="auth.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = "mero_session_v1";
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch (e) {}
+      if (!session || !session.phone) {
+        location.replace("./index.html");
+        return;
+      }
+      window.MERO_SESSION = session;
+    })();
+  </script>
 
   <div class="top-bar">
     <a href="index.html" class="back-link">← ड्यासबोर्डमा फर्कनुहोस्</a>
@@ -68,8 +82,10 @@
     </div>
     <div class="btn-row">
       <button type="button" class="btn-sec" id="rateBtn">दर बदल्नुहोस्</button>
+      <button type="button" class="btn-sec" id="syncBtn">Sheet सिङ्क गर्नुहोस्</button>
       <button type="button" class="btn-sec" id="csvBtn">⬇ यो देशको CSV</button>
     </div>
+    <div class="status-msg" id="syncStatus"></div>
   </div>
 
   <div class="card">
@@ -104,31 +120,34 @@
   </div>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTNKhYRzUZRCIuQ5jy5PJHN7hOnGB8XyDrq6WLm2ix6vb8497Fb-XB49emffAcbEDlQ/exec";
+    const APP_NAME = "mero_finance";
     const DATA_KEY = "my_finance_2026_v1";
     const ACTIVE_COUNTRY_KEY = "my_finance_active_country_v1";
     const COUNTRY_RATES_KEY = "my_finance_country_rates_v1";
+    const SESSION = window.MERO_SESSION;
 
     const COUNTRY_CONFIG = {
-      "Greece":      { label: "ग्रीस खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Romania":     { label: "रोमानिया खाता",     currency: "RON",  code: "RON", symbol: "lei ",   defaultRate: 32.8 },
-      "Bulgaria":    { label: "बुल्गेरिया खाता",   currency: "BGN",  code: "BGN", symbol: "лв ",    defaultRate: 83.6 },
-      "Poland":      { label: "पोल्यान्ड खाता",     currency: "PLN",  code: "PLN", symbol: "zł ",    defaultRate: 38.2 },
-      "Germany":     { label: "जर्मनी खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Italy":       { label: "इटाली खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "France":      { label: "फ्रान्स खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Spain":       { label: "स्पेन खाता",         currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Portugal":    { label: "पोर्चुगल खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Austria":     { label: "अस्ट्रिया खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Belgium":     { label: "बेल्जियम खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Netherlands": { region: "Europe", label: "नेदरल्यान्ड्स खाता", currency: "Euro", code: "EUR", symbol: "€", defaultRate: 163.66 },
-      "Croatia":     { label: "क्रोएसिया खाता",    currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
-      "Qatar":        { label: "कतार खाता",        currency: "QAR", code: "QAR", symbol: "QR ",  defaultRate: 41.2 },
-      "Saudi Arabia": { label: "साउदी अरब खाता",   currency: "SAR", code: "SAR", symbol: "SR ",  defaultRate: 40.0 },
-      "UAE":          { label: "दुबई / UAE खाता",  currency: "AED", code: "AED", symbol: "AED ", defaultRate: 40.9 },
-      "Kuwait":       { label: "कुवेत खाता",       currency: "KWD", code: "KWD", symbol: "KD ",  defaultRate: 485.0 },
-      "Bahrain":      { label: "बहराइन खाता",      currency: "BHD", code: "BHD", symbol: "BD ",  defaultRate: 396.0 },
-      "Oman":         { label: "ओमान खाता",        currency: "OMR", code: "OMR", symbol: "OMR ", defaultRate: 386.0 },
-      "Malaysia":     { label: "मलेसिया खाता",     currency: "MYR", code: "MYR", symbol: "RM ",  defaultRate: 33.4 }
+      "Greece":       { label: "ग्रीस खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Romania":      { label: "रोमानिया खाता",     currency: "RON",  code: "RON", symbol: "lei ",   defaultRate: 32.8 },
+      "Bulgaria":     { label: "बुल्गेरिया खाता",   currency: "BGN",  code: "BGN", symbol: "лв ",    defaultRate: 83.6 },
+      "Poland":       { label: "पोल्यान्ड खाता",     currency: "PLN",  code: "PLN", symbol: "zł ",    defaultRate: 38.2 },
+      "Germany":      { label: "जर्मनी खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Italy":        { label: "इटाली खाता",        currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "France":       { label: "फ्रान्स खाता",       currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Spain":        { label: "स्पेन खाता",         currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Portugal":     { label: "पोर्चुगल खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Austria":      { label: "अस्ट्रिया खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Belgium":      { label: "बेल्जियम खाता",     currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Netherlands":  { label: "नेदरल्यान्ड्स खाता", currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Croatia":      { label: "क्रोएसिया खाता",    currency: "Euro", code: "EUR", symbol: "€",      defaultRate: 163.66 },
+      "Qatar":        { label: "कतार खाता",        currency: "QAR",  code: "QAR", symbol: "QR ",    defaultRate: 41.2 },
+      "Saudi Arabia": { label: "साउदी अरब खाता",   currency: "SAR",  code: "SAR", symbol: "SR ",    defaultRate: 40.0 },
+      "UAE":          { label: "दुबई / UAE खाता",  currency: "AED",  code: "AED", symbol: "AED ",   defaultRate: 40.9 },
+      "Kuwait":       { label: "कुवेत खाता",       currency: "KWD",  code: "KWD", symbol: "KD ",    defaultRate: 485.0 },
+      "Bahrain":      { label: "बहराइन खाता",      currency: "BHD",  code: "BHD", symbol: "BD ",    defaultRate: 396.0 },
+      "Oman":         { label: "ओमान खाता",        currency: "OMR",  code: "OMR", symbol: "OMR ",   defaultRate: 386.0 },
+      "Malaysia":     { label: "मलेसिया खाता",     currency: "MYR",  code: "MYR", symbol: "RM ",    defaultRate: 33.4 }
     };
 
     const params = new URLSearchParams(location.search);
@@ -140,7 +159,56 @@
 
     const countrySwitch = document.getElementById("countrySwitch");
     const txDateEl = document.getElementById("txDate");
+    const syncStatusEl = document.getElementById("syncStatus");
     txDateEl.value = new Date().toISOString().split("T")[0];
+
+    function setStatus(msg) {
+      syncStatusEl.textContent = msg || "";
+    }
+
+    function normalizeRecord(rec) {
+      return {
+        id: rec.id || Date.now() + Math.random(),
+        date: rec.date || rec.date_ad || "",
+        currency: rec.currency || "Euro",
+        country: rec.country || "",
+        type: rec.type || rec.transaction_type || "income",
+        account: rec.account || rec.account_type || "greece bank account",
+        loanId: rec.loanId || rec.loan_id || "",
+        amount: Number(rec.amount) || 0,
+        description: rec.description || rec.type || rec.transaction_type || ""
+      };
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function syncFromSheet() {
+      try {
+        setStatus("Google Sheet बाट डेटा तानिँदैछ...");
+        const data = await callApi({
+          action: "get_data",
+          phone: String(SESSION.phone).trim(),
+          app_name: APP_NAME
+        });
+        if (data && data.ok && Array.isArray(data.records)) {
+          const normalized = data.records.map(normalizeRecord);
+          localStorage.setItem(DATA_KEY, JSON.stringify(normalized));
+          setStatus("Sheet सँग सिङ्क भयो।");
+          render();
+        } else {
+          setStatus("लोकल डेटा देखाइँदैछ।");
+        }
+      } catch (e) {
+        setStatus("अफलाइन/लोकल डेटा देखाइँदैछ।");
+      }
+    }
 
     function normalizeTxCountry(tx) {
       if (tx.country && COUNTRY_CONFIG[tx.country]) return tx.country;
@@ -161,11 +229,12 @@
 
     function deleteTx(id) {
       const allTx = JSON.parse(localStorage.getItem(DATA_KEY) || "[]");
-      const target = allTx.find(t => t.id === id);
+      const target = allTx.find(t => String(t.id) === String(id));
       const next = target && target.linkId
         ? allTx.filter(t => t.linkId !== target.linkId)
-        : allTx.filter(t => t.id !== id);
+        : allTx.filter(t => String(t.id) !== String(id));
       localStorage.setItem(DATA_KEY, JSON.stringify(next));
+      setStatus("लोकल सूचीबाट हटाइयो (Sheet मा मेटाउन Sheet बाट हटाउनुहोस्)।");
       render();
     }
 
@@ -176,7 +245,7 @@
 
       document.title = `${cfg.label} - मेरो फाइनान्स`;
       document.getElementById("pageTitle").textContent = `${cfg.label} (${cfg.code})`;
-      document.getElementById("pageSub").textContent = `देश: ${currentCountry} • मुद्रा: ${cfg.currency}`;
+      document.getElementById("pageSub").textContent = `देश: ${currentCountry} • मुद्रा: ${cfg.currency} • ${SESSION.phone}`;
       document.getElementById("formTitle").textContent = `${cfg.label} को नयाँ कारोबार थप्नुहोस्`;
       document.getElementById("listTitle").textContent = `${cfg.label} को कारोबार विवरण`;
 
@@ -237,6 +306,8 @@
       render();
     });
 
+    document.getElementById("syncBtn").addEventListener("click", syncFromSheet);
+
     document.getElementById("rateBtn").addEventListener("click", () => {
       const cfg = COUNTRY_CONFIG[currentCountry];
       const currentRate = getRate(currentCountry);
@@ -276,12 +347,11 @@
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById("addBtn").addEventListener("click", () => {
+    document.getElementById("addBtn").addEventListener("click", async () => {
       const amount = Number(document.getElementById("amount").value);
       if (!Number.isFinite(amount) || amount <= 0) return alert("सही रकम राख्नुहोस्।");
       const cfg = COUNTRY_CONFIG[currentCountry];
-      const allTx = JSON.parse(localStorage.getItem(DATA_KEY) || "[]");
-      allTx.push({
+      const record = {
         id: Date.now(),
         date: txDateEl.value,
         currency: cfg.currency,
@@ -291,14 +361,31 @@
         loanId: "",
         amount,
         description: document.getElementById("description").value.trim() || document.getElementById("txType").value
-      });
+      };
+
+      const allTx = JSON.parse(localStorage.getItem(DATA_KEY) || "[]");
+      allTx.push(record);
       localStorage.setItem(DATA_KEY, JSON.stringify(allTx));
       document.getElementById("amount").value = "";
       document.getElementById("description").value = "";
       render();
+
+      try {
+        setStatus("Google Sheet मा सेभ हुँदैछ...");
+        const res = await callApi({
+          action: "add_data",
+          phone: String(SESSION.phone).trim(),
+          app_name: APP_NAME,
+          record
+        });
+        setStatus(res && res.ok ? "Google Sheet मा सेभ भयो।" : "Sheet मा पठाउन सकिएन (लोकलमा सुरक्षित)।");
+      } catch (e) {
+        setStatus("अफलाइन/नेटवर्क त्रुटि (लोकलमा सुरक्षित)।");
+      }
     });
 
     render();
+    syncFromSheet();
   </script>
 </body>
 </html>
