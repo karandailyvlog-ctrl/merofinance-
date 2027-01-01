@@ -284,7 +284,15 @@
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./service-worker.js")
-        .catch(error => console.error("Service worker registration failed:", error));
+        .then(registration => registration.update())
+        .catch(error => console.error("Service worker update check failed:", error));
     }, { once: true });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.serviceWorker.getRegistration()
+        .then(registration => registration?.update())
+        .catch(error => console.error("Service worker update check failed:", error));
+    });
   }
 })();
